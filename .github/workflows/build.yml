@@ -121,6 +121,11 @@ jobs:
         with:
           components: clippy, rustfmt
 
+      # flutter_rust_bridge_codegen 内部用 cargo-expand，需要 nightly（-Zunpretty=expanded）。
+      # 装 nightly 但不切默认；codegen 用 cargo +nightly 包装调用。
+      - name: 🦀 Setup nightly toolchain (for FRB codegen)
+        uses: dtolnay/rust-toolchain@nightly
+
       # clippy/check 需要编译 easytier 等依赖，其 build script 依赖 protoc。
       - name: 📥 Install protoc
         shell: pwsh
@@ -160,6 +165,10 @@ jobs:
 
       - name: 🔁 FRB 生成代码一致性
         shell: bash
+        env:
+          # flutter_rust_bridge_codegen 内部用 cargo-expand（nightly-only），
+          # 通过 RUSTUP_TOOLCHAIN 临时切到 nightly，不影响后续 clippy/test 的 stable。
+          RUSTUP_TOOLCHAIN: nightly
         run: |
           set -euo pipefail
           if ! command -v flutter_rust_bridge_codegen >/dev/null 2>&1; then
