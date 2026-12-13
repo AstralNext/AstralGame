@@ -1,5 +1,5 @@
 import 'package:astral_game/config/theme.dart';
-import 'package:astral_game/data/services/linux_capability_service.dart';
+import 'package:astral_game/data/services/network/linux_capability_service.dart';
 import 'package:astral_game/ui/widgets/app_toast.dart';
 import 'package:flutter/material.dart';
 

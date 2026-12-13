@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:astral_game/config/network_constants.dart';
-import 'package:astral_game/data/services/network_optimize_service.dart';
+import 'package:astral_game/data/services/network/network_optimize_service.dart';
 import 'package:astral_game/utils/hidden_process.dart';
 import 'package:astral_game/utils/logger.dart';
 import 'package:astral_game/utils/runtime_platform.dart';

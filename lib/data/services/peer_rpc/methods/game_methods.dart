@@ -1,4 +1,4 @@
-import 'package:astral_game/data/services/open_games_service.dart';
+import 'package:astral_game/data/services/games/open_games_service.dart';
 import 'package:astral_game/data/services/peer_rpc/peer_rpc_router.dart';
 
 /// 开放游戏：经 ET 隧道同步列表。

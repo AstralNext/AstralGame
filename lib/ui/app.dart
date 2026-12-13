@@ -1,7 +1,7 @@
 import 'package:astral_game/config/theme.dart';
-import 'package:astral_game/data/services/home_widget_launch_handler.dart';
-import 'package:astral_game/data/services/linux_capability_service.dart';
-import 'package:astral_game/data/services/shell_navigation_service.dart';
+import 'package:astral_game/data/services/integrations/home_widget_launch_handler.dart';
+import 'package:astral_game/data/services/network/linux_capability_service.dart';
+import 'package:astral_game/data/services/integrations/shell_navigation_service.dart';
 import 'package:astral_game/data/state/settings_state.dart';
 import 'package:astral_game/di.dart';
 import 'package:astral_game/ui/shell/shell.dart';

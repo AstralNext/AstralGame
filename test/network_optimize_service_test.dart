@@ -1,4 +1,4 @@
-import 'package:astral_game/data/services/network_optimize_service.dart';
+import 'package:astral_game/data/services/network/network_optimize_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

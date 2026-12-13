@@ -1,7 +1,7 @@
 import 'package:astral_game/data/models/active_room_session.dart';
 import 'package:astral_game/data/models/bookmark.dart';
 import 'package:astral_game/data/models/server_mod.dart';
-import 'package:astral_game/data/services/bookmark_store.dart';
+import 'package:astral_game/data/services/room/bookmark_store.dart';
 import 'package:astral_game/data/state/room_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 

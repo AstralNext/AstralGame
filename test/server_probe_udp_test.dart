@@ -2,7 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:astral_game/data/models/server_mod.dart';
-import 'package:astral_game/data/services/server_probe_service.dart';
+import 'package:astral_game/data/services/network/server_probe_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

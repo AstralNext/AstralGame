@@ -1,4 +1,4 @@
-import 'package:astral_game/data/services/windows_time_sync_service.dart';
+import 'package:astral_game/data/services/network/windows_time_sync_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

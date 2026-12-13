@@ -1,6 +1,6 @@
 import 'package:signals/signals.dart';
 import 'package:astral_game/data/models/server_mod.dart';
-import 'package:astral_game/data/services/server_probe_service.dart';
+import 'package:astral_game/data/services/network/server_probe_service.dart';
 import 'package:astral_game/utils/ping_util.dart';
 
 typedef ServerPersistenceCallback = Future<List<ServerMod>> Function();

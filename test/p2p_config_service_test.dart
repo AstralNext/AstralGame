@@ -1,6 +1,6 @@
 import 'package:astral_game/config/network_constants.dart';
-import 'package:astral_game/data/services/app_settings_service.dart';
-import 'package:astral_game/data/services/p2p_config_service.dart';
+import 'package:astral_game/data/services/settings/app_settings_service.dart';
+import 'package:astral_game/data/services/connection/p2p_config_service.dart';
 import 'package:astral_game/data/state/server_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

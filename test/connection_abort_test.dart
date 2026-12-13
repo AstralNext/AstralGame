@@ -1,6 +1,6 @@
 import 'package:astral_game/data/models/active_room_session.dart';
 import 'package:astral_game/data/models/server_mod.dart';
-import 'package:astral_game/data/services/connection_service.dart';
+import 'package:astral_game/data/services/connection/connection_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

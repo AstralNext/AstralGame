@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:astral_game/data/services/scfa_udp_relay.dart';
+import 'package:astral_game/data/services/games/scfa_udp_relay.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 StreamSubscription<RawSocketEvent> _onRead(

@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:astral_game/config/constants.dart';
 import 'package:astral_game/data/models/enhanced_node_info.dart';
-import 'package:astral_game/data/services/app_settings_service.dart';
-import 'package:astral_game/data/services/node_management_service.dart';
+import 'package:astral_game/data/services/settings/app_settings_service.dart';
+import 'package:astral_game/data/services/room/node_management_service.dart';
 import 'package:astral_game/utils/runtime_platform.dart';
 import 'package:flutter/services.dart';
 

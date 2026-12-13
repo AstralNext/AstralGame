@@ -3,10 +3,10 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:astral_game/data/models/game_assist_rules.dart';
-import 'package:astral_game/data/services/lan_game_discoverers.dart';
-import 'package:astral_game/data/services/scfa_discovery_beacon.dart';
-import 'package:astral_game/data/services/scfa_lan_codec.dart';
-import 'package:astral_game/data/services/windows_game_process.dart';
+import 'package:astral_game/data/services/games/lan_game_discoverers.dart';
+import 'package:astral_game/data/services/games/scfa_discovery_beacon.dart';
+import 'package:astral_game/data/services/games/scfa_lan_codec.dart';
+import 'package:astral_game/data/services/games/windows_game_process.dart';
 import 'package:astral_game/utils/logger.dart';
 import 'package:astral_game/utils/runtime_platform.dart';
 

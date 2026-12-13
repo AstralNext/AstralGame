@@ -1,5 +1,5 @@
 import 'package:astral_game/data/models/game_assist_rules.dart';
-import 'package:astral_game/data/services/game_media_cache.dart';
+import 'package:astral_game/data/services/games/game_media_cache.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 

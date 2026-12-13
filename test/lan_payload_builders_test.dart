@@ -1,10 +1,10 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:astral_game/data/services/lan_payload_builders.dart';
-import 'package:astral_game/data/services/lan_payload_parsers.dart';
-import 'package:astral_game/data/services/scfa_discovery_beacon.dart';
-import 'package:astral_game/data/services/scfa_lan_codec.dart';
+import 'package:astral_game/data/services/games/lan_payload_builders.dart';
+import 'package:astral_game/data/services/games/lan_payload_parsers.dart';
+import 'package:astral_game/data/services/games/scfa_discovery_beacon.dart';
+import 'package:astral_game/data/services/games/scfa_lan_codec.dart';
 import 'package:astral_game/utils/lan_title_template.dart';
 import 'package:flutter_test/flutter_test.dart';
 

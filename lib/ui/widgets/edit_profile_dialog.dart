@@ -3,8 +3,8 @@ import 'package:astral_game/config/app_dimensions.dart';
 import 'package:astral_game/config/app_typography.dart';
 
 import 'package:astral_game/config/theme.dart';
-import 'package:astral_game/data/services/app_settings_service.dart';
-import 'package:astral_game/data/services/node_management_service.dart';
+import 'package:astral_game/data/services/settings/app_settings_service.dart';
+import 'package:astral_game/data/services/room/node_management_service.dart';
 import 'package:astral_game/di.dart';
 import 'package:astral_game/ui/widgets/app_toast.dart';
 import 'package:astral_game/ui/widgets/avatar_editor_dialog.dart';

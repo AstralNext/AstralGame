@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:astral_game/data/services/app_settings_service.dart';
+import 'package:astral_game/data/services/settings/app_settings_service.dart';
 import 'package:astral_game/utils/avatar_hash.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;

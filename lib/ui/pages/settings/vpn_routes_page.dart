@@ -1,6 +1,6 @@
 import 'package:astral_game/config/theme.dart';
 import 'package:astral_game/config/app_dimensions.dart';
-import 'package:astral_game/data/services/app_settings_service.dart';
+import 'package:astral_game/data/services/settings/app_settings_service.dart';
 import 'package:astral_game/data/state/vpn_state.dart';
 import 'package:astral_game/di.dart';
 import 'package:astral_game/ui/widgets/astral_card.dart';

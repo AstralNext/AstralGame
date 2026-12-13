@@ -1,8 +1,8 @@
-﻿import 'package:astral_game/utils/logger.dart';
+import 'package:astral_game/utils/logger.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:astral_game/data/services/scfa_lan_codec.dart';
+import 'package:astral_game/data/services/games/scfa_lan_codec.dart';
 
 /// 主动探测 / 被动监听共用的载荷解析结果。
 class LanPayloadHit {

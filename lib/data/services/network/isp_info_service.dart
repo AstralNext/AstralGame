@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:astral_game/config/network_constants.dart';
-import 'package:astral_game/data/services/connectivity_status_service.dart';
+import 'package:astral_game/data/services/connection/connectivity_status_service.dart';
 import 'package:astral_game/utils/logger.dart';
 import 'package:http/http.dart' as http;
 import 'package:signals/signals_core.dart';

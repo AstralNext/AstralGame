@@ -1,8 +1,8 @@
 import 'package:astral_game/data/models/speed_test_node.dart';
 import 'package:astral_game/data/models/speed_test_result.dart';
 import 'package:astral_game/data/models/speed_test_snapshot.dart';
-import 'package:astral_game/data/services/app_settings_service.dart';
-import 'package:astral_game/data/services/speed_test_service.dart';
+import 'package:astral_game/data/services/settings/app_settings_service.dart';
+import 'package:astral_game/data/services/network/speed_test_service.dart';
 import 'package:astral_game/utils/logger.dart';
 import 'package:signals/signals.dart';
 

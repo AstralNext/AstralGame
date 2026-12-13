@@ -5,7 +5,7 @@ import 'package:astral_game/di.dart';
 import 'package:astral_game/utils/app_version.dart';
 import 'package:astral_game/utils/client_runtime_info.dart';
 import 'package:astral_game/data/state/update_state.dart';
-import 'package:astral_game/data/services/update_service.dart';
+import 'package:astral_game/data/services/settings/update_service.dart';
 import 'package:astral_game/ui/widgets/astral_card.dart';
 import 'package:astral_game/ui/widgets/astral_grouped_tile.dart';
 import 'package:astral_game/ui/widgets/astral_settings_section.dart';

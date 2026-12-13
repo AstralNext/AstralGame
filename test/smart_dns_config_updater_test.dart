@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:astral_game/data/services/network_optimize_service.dart';
-import 'package:astral_game/data/services/smart_dns_config_updater.dart';
+import 'package:astral_game/data/services/network/network_optimize_service.dart';
+import 'package:astral_game/data/services/network/smart_dns_config_updater.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';

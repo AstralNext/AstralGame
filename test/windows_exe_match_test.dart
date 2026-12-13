@@ -1,4 +1,4 @@
-import 'package:astral_game/data/services/windows_game_process.dart';
+import 'package:astral_game/data/services/games/windows_game_process.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

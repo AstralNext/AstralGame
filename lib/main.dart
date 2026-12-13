@@ -1,15 +1,15 @@
 import 'dart:async';
 import 'dart:io' show exit;
 
-import 'package:astral_game/data/services/app_settings_service.dart';
-import 'package:astral_game/data/services/home_widget_sync_service.dart';
-import 'package:astral_game/data/services/join_link_service.dart';
+import 'package:astral_game/data/services/settings/app_settings_service.dart';
+import 'package:astral_game/data/services/integrations/home_widget_sync_service.dart';
+import 'package:astral_game/data/services/room/join_link_service.dart';
 import 'package:astral_game/di.dart';
 import 'package:astral_game/utils/join_protocol.dart';
 import 'package:astral_game/utils/runtime_platform.dart';
 import 'package:astral_game/utils/single_instance_guard.dart';
 import 'package:home_widget/home_widget.dart';
-import 'package:astral_game/data/services/node_management_service.dart';
+import 'package:astral_game/data/services/room/node_management_service.dart';
 import 'package:flutter/material.dart';
 import 'package:window_manager/window_manager.dart';
 

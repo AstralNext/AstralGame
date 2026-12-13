@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:astral_game/data/services/app_settings_service.dart';
+import 'package:astral_game/data/services/settings/app_settings_service.dart';
 import 'package:signals/signals.dart';
 
 /// 更新相关状态

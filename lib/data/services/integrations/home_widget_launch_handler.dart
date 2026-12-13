@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:astral_game/config/home_widget_uris.dart';
-import 'package:astral_game/data/services/shell_navigation_service.dart';
+import 'package:astral_game/data/services/integrations/shell_navigation_service.dart';
 import 'package:astral_game/utils/runtime_platform.dart';
 import 'package:home_widget/home_widget.dart';
 

@@ -2,9 +2,9 @@ import 'dart:convert';
 
 import 'package:astral_game/config/home_widget_keys.dart';
 import 'package:astral_game/data/models/bookmark.dart';
-import 'package:astral_game/data/services/home_widget_theme_sync.dart';
-import 'package:astral_game/data/services/node_management_service.dart';
-import 'package:astral_game/data/services/bookmark_store.dart';
+import 'package:astral_game/data/services/integrations/home_widget_theme_sync.dart';
+import 'package:astral_game/data/services/room/node_management_service.dart';
+import 'package:astral_game/data/services/room/bookmark_store.dart';
 import 'package:astral_game/data/state/room_state.dart';
 import 'package:astral_game/data/state/settings_state.dart';
 import 'package:astral_game/di.dart';

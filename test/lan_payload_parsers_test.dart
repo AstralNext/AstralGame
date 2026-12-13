@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:astral_game/data/services/lan_payload_parsers.dart';
+import 'package:astral_game/data/services/games/lan_payload_parsers.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Uint8List _writeString(String s, int maxLen) {

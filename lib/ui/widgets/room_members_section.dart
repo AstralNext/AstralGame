@@ -2,7 +2,7 @@ import 'package:astral_game/config/app_dimensions.dart';
 import 'package:astral_game/config/theme.dart';
 import 'package:astral_game/data/models/enhanced_node_info.dart';
 import 'package:astral_game/data/models/game_catalog.dart';
-import 'package:astral_game/data/services/node_management_service.dart';
+import 'package:astral_game/data/services/room/node_management_service.dart';
 import 'package:astral_game/data/state/room_state.dart';
 import 'package:astral_game/data/state/settings_state.dart';
 import 'package:astral_game/di.dart';

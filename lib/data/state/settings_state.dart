@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:astral_game/config/app_theme_id.dart';
-import 'package:astral_game/data/services/app_settings_service.dart';
-import 'package:astral_game/data/services/home_widget_theme_sync.dart';
+import 'package:astral_game/data/services/settings/app_settings_service.dart';
+import 'package:astral_game/data/services/integrations/home_widget_theme_sync.dart';
 import 'package:astral_game/utils/runtime_platform.dart';
 import 'package:signals/signals.dart';
 

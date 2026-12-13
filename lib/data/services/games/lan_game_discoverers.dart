@@ -5,9 +5,9 @@ import 'dart:typed_data';
 import 'package:astral_game/config/network_constants.dart';
 import 'package:astral_game/data/models/game_assist_rules.dart';
 import 'package:astral_game/data/models/open_game_listing.dart';
-import 'package:astral_game/data/services/lan_inject_guard.dart';
-import 'package:astral_game/data/services/lan_payload_parsers.dart';
-import 'package:astral_game/data/services/lan_process_udp_discoverer.dart';
+import 'package:astral_game/data/services/games/lan_inject_guard.dart';
+import 'package:astral_game/data/services/games/lan_payload_parsers.dart';
+import 'package:astral_game/data/services/games/lan_process_udp_discoverer.dart';
 import 'package:astral_game/utils/logger.dart';
 import 'package:astral_game/src/rust/api/multicast.dart';
 

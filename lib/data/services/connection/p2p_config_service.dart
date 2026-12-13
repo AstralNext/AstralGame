@@ -3,7 +3,7 @@ import 'dart:math';
 import 'package:astral_game/config/network_constants.dart';
 import 'package:astral_game/data/models/game_assist_rules.dart';
 import 'package:astral_game/data/models/server_mod.dart';
-import 'package:astral_game/data/services/app_settings_service.dart';
+import 'package:astral_game/data/services/settings/app_settings_service.dart';
 import 'package:astral_game/data/state/server_state.dart';
 import 'package:astral_game/utils/logger.dart';
 import 'package:astral_game/utils/runtime_platform.dart';

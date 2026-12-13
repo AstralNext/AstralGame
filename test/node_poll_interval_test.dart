@@ -1,4 +1,4 @@
-import 'package:astral_game/data/services/node_management_service.dart';
+import 'package:astral_game/data/services/room/node_management_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

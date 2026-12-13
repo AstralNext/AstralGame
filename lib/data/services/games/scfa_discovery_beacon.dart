@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:astral_game/config/network_constants.dart';
-import 'package:astral_game/data/services/scfa_lan_codec.dart';
+import 'package:astral_game/data/services/games/scfa_lan_codec.dart';
 import 'package:astral_game/utils/logger.dart';
 import 'package:astral_game/utils/net_addr.dart';
 import 'package:astral_game/utils/runtime_platform.dart';

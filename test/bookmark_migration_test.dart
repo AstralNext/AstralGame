@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:astral_game/data/services/bookmark_store.dart';
+import 'package:astral_game/data/services/room/bookmark_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Map<String, dynamic> _entry(int id, String name) => {

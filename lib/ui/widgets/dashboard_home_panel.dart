@@ -1,9 +1,9 @@
 import 'package:astral_game/config/app_dimensions.dart';
 import 'package:astral_game/config/theme.dart';
 import 'package:astral_game/data/models/bookmark.dart';
-import 'package:astral_game/data/services/connection_service.dart';
-import 'package:astral_game/data/services/share_code_service.dart';
-import 'package:astral_game/data/services/shell_navigation_service.dart';
+import 'package:astral_game/data/services/connection/connection_service.dart';
+import 'package:astral_game/data/services/room/share_code_service.dart';
+import 'package:astral_game/data/services/integrations/shell_navigation_service.dart';
 import 'package:astral_game/data/state/room_state.dart';
 import 'package:astral_game/di.dart';
 import 'package:astral_game/ui/widgets/app_toast.dart';

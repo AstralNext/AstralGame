@@ -3,7 +3,7 @@ import 'package:astral_game/config/theme.dart';
 import 'package:astral_game/data/models/game_catalog.dart';
 import 'package:astral_game/data/models/lan_relay_status.dart';
 import 'package:astral_game/data/models/open_game_listing.dart';
-import 'package:astral_game/data/services/open_games_service.dart';
+import 'package:astral_game/data/services/games/open_games_service.dart';
 import 'package:astral_game/di.dart';
 import 'package:astral_game/ui/widgets/app_toast.dart';
 import 'package:flutter/material.dart';

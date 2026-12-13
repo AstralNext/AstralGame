@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'package:astral_game/data/services/connectivity_status_service.dart';
+import 'package:astral_game/data/services/connection/connectivity_status_service.dart';
 
 /// 在线列表中展示的「网络承载」短标签 + Material 图标。
 class NetworkPresentation {

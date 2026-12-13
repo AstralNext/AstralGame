@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:astral_game/data/services/app_settings_service.dart';
-import 'package:astral_game/data/services/floating_overlay_service.dart';
-import 'package:astral_game/data/services/node_management_service.dart';
+import 'package:astral_game/data/services/settings/app_settings_service.dart';
+import 'package:astral_game/data/services/integrations/floating_overlay_service.dart';
+import 'package:astral_game/data/services/room/node_management_service.dart';
 import 'package:astral_game/data/state/room_state.dart';
 import 'package:astral_game/data/state/settings_state.dart';
 import 'package:astral_game/di.dart';

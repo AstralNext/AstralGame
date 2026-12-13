@@ -1,4 +1,4 @@
-import 'package:astral_game/data/services/android_notification_service.dart';
+import 'package:astral_game/data/services/integrations/android_notification_service.dart';
 import 'package:astral_game/data/state/vpn_state.dart';
 import 'package:astral_game/utils/client_runtime_info.dart';
 import 'package:astral_game/utils/input_validator.dart';

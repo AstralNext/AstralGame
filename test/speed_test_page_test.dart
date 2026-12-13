@@ -1,8 +1,8 @@
 import 'package:astral_game/data/models/speed_test_node.dart';
 import 'package:astral_game/data/models/speed_test_result.dart';
-import 'package:astral_game/data/services/connectivity_status_service.dart';
-import 'package:astral_game/data/services/isp_info_service.dart';
-import 'package:astral_game/data/services/speed_test_service.dart';
+import 'package:astral_game/data/services/connection/connectivity_status_service.dart';
+import 'package:astral_game/data/services/network/isp_info_service.dart';
+import 'package:astral_game/data/services/network/speed_test_service.dart';
 import 'package:astral_game/data/state/speed_test_state.dart';
 import 'package:astral_game/di.dart';
 import 'package:astral_game/ui/pages/settings/speed_test_page.dart';

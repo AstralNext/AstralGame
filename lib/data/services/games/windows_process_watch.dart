@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:astral_game/data/services/windows_game_process.dart';
+import 'package:astral_game/data/services/games/windows_game_process.dart';
 import 'package:astral_game/utils/runtime_platform.dart';
 
 typedef WindowsProcessListener = void Function(List<WindowsGameProcess> procs);

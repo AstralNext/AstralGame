@@ -4,7 +4,7 @@ import 'dart:typed_data';
 
 import 'package:astral_game/data/models/bookmark.dart';
 import 'package:astral_game/data/models/game_catalog.dart';
-import 'package:astral_game/data/services/game_media_cache.dart';
+import 'package:astral_game/data/services/games/game_media_cache.dart';
 import 'package:astral_game/utils/logger.dart';
 import 'package:crypto/crypto.dart';
 import 'package:ffi/ffi.dart';

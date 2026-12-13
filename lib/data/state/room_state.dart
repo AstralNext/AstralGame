@@ -2,7 +2,7 @@ import 'dart:math';
 
 import 'package:astral_game/data/models/active_room_session.dart';
 import 'package:astral_game/data/models/bookmark.dart';
-import 'package:astral_game/data/services/bookmark_store.dart';
+import 'package:astral_game/data/services/room/bookmark_store.dart';
 import 'package:astral_game/data/state/connection_phase.dart';
 import 'package:astral_game/utils/logger.dart';
 import 'package:signals/signals_core.dart';

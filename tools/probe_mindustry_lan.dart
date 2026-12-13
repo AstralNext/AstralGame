@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:astral_game/data/services/lan_payload_parsers.dart';
+import 'package:astral_game/data/services/games/lan_payload_parsers.dart';
 
 Future<void> main() async {
   final probe = Uint8List.fromList([0xfe, 0x01]);

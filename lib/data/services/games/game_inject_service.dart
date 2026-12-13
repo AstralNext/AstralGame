@@ -2,9 +2,9 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:astral_game/data/models/game_assist_rules.dart';
-import 'package:astral_game/data/services/game_assist_rules_service.dart';
-import 'package:astral_game/data/services/windows_game_process.dart';
-import 'package:astral_game/data/services/windows_process_watch.dart';
+import 'package:astral_game/data/services/games/game_assist_rules_service.dart';
+import 'package:astral_game/data/services/games/windows_game_process.dart';
+import 'package:astral_game/data/services/games/windows_process_watch.dart';
 import 'package:astral_game/utils/hidden_process.dart';
 import 'package:astral_game/utils/logger.dart';
 import 'package:astral_game/utils/runtime_platform.dart';

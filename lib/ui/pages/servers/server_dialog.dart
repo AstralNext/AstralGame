@@ -6,7 +6,7 @@ import 'package:astral_game/config/app_dimensions.dart';
 import 'package:astral_game/di.dart';
 import 'package:astral_game/data/state/server_state.dart';
 import 'package:astral_game/data/models/server_mod.dart';
-import 'package:astral_game/data/services/server_probe_service.dart';
+import 'package:astral_game/data/services/network/server_probe_service.dart';
 
 import 'blocked_servers.dart';
 

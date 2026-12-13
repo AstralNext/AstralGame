@@ -1,10 +1,10 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:astral_game/data/services/app_settings_service.dart';
-import 'package:astral_game/data/services/connectivity_status_service.dart';
-import 'package:astral_game/data/services/firewall_service.dart';
-import 'package:astral_game/data/services/isp_info_service.dart';
+import 'package:astral_game/data/services/settings/app_settings_service.dart';
+import 'package:astral_game/data/services/connection/connectivity_status_service.dart';
+import 'package:astral_game/data/services/network/firewall_service.dart';
+import 'package:astral_game/data/services/network/isp_info_service.dart';
 import 'package:astral_game/data/services/peer_rpc/peer_rpc_router.dart';
 import 'package:astral_game/utils/avatar_hash.dart';
 import 'package:astral_game/utils/client_runtime_info.dart';

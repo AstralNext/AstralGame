@@ -1,5 +1,5 @@
 import 'package:astral_game/data/models/active_room_session.dart';
-import 'package:astral_game/data/services/share_code_service.dart';
+import 'package:astral_game/data/services/room/share_code_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';

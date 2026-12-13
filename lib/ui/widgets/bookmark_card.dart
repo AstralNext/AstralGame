@@ -2,7 +2,7 @@ import 'package:astral_game/config/app_dimensions.dart';
 import 'package:astral_game/config/theme.dart';
 import 'package:astral_game/data/models/bookmark.dart';
 import 'package:astral_game/data/models/game_catalog.dart';
-import 'package:astral_game/data/services/bookmark_cover_store.dart';
+import 'package:astral_game/data/services/room/bookmark_cover_store.dart';
 import 'package:astral_game/di.dart';
 import 'package:astral_game/ui/widgets/astral_card.dart';
 import 'package:astral_game/utils/room_display.dart';

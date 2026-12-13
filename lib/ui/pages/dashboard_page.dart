@@ -3,11 +3,11 @@ import 'package:astral_game/config/theme.dart';
 import 'package:astral_game/data/models/active_room_session.dart';
 import 'package:astral_game/data/models/bookmark.dart';
 import 'package:astral_game/data/models/game_catalog.dart';
-import 'package:astral_game/data/services/connection_service.dart';
-import 'package:astral_game/data/services/game_assist_rules_service.dart';
-import 'package:astral_game/data/services/node_management_service.dart';
+import 'package:astral_game/data/services/connection/connection_service.dart';
+import 'package:astral_game/data/services/games/game_assist_rules_service.dart';
+import 'package:astral_game/data/services/room/node_management_service.dart';
 
-import 'package:astral_game/data/services/share_code_service.dart';
+import 'package:astral_game/data/services/room/share_code_service.dart';
 import 'package:astral_game/data/state/room_state.dart';
 import 'package:astral_game/config/app_dimensions.dart';
 import 'package:astral_game/config/constants.dart';

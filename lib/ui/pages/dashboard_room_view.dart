@@ -1,5 +1,5 @@
 import 'package:astral_game/data/models/active_room_session.dart';
-import 'package:astral_game/data/services/connection_service.dart';
+import 'package:astral_game/data/services/connection/connection_service.dart';
 import 'package:astral_game/data/state/room_state.dart';
 
 /// 房间视图派生状态：宽窄屏布局共用同一份推导，避免各写一遍。
