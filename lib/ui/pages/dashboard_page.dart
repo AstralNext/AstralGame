@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:astral_game/config/theme.dart';
 
 import 'package:astral_game/data/models/active_room_session.dart';
@@ -10,9 +8,6 @@ import 'package:astral_game/data/services/game_assist_rules_service.dart';
 import 'package:astral_game/data/services/node_management_service.dart';
 
 import 'package:astral_game/data/services/share_code_service.dart';
-import 'package:astral_game/data/services/shell_navigation_service.dart';
-import 'package:astral_game/data/services/steam_transport_service.dart';
-import 'package:astral_game/src/rust/api/steam.dart';
 import 'package:astral_game/data/state/room_state.dart';
 import 'package:astral_game/config/app_dimensions.dart';
 import 'package:astral_game/config/constants.dart';
@@ -48,99 +43,9 @@ class _DashboardPageState extends State<DashboardPage> {
 
   final RoomState _roomState = getIt<RoomState>();
 
-  /// 好友邀请轮询：Steam 的 `GameLobbyJoinRequested` / `+connect_lobby` 只会
-  /// 在 Rust 侧挂起一个大厅 id，需要一个常驻消费者。
-  Timer? _steamInviteTimer;
-  bool _steamInviteBusy = false;
-
-  @override
-  void initState() {
-    super.initState();
-    if (_connectionService.steamModeActive) {
-      _steamInviteTimer = Timer.periodic(
-        const Duration(seconds: 3),
-        (_) => unawaited(_pollSteamInvite()),
-      );
-      unawaited(_pollSteamInvite());
-    }
-  }
-
   @override
   void dispose() {
-    _steamInviteTimer?.cancel();
     super.dispose();
-  }
-
-  Future<void> _pollSteamInvite() async {
-    if (_steamInviteBusy || _connectionService.isConnecting.value) return;
-    _steamInviteBusy = true;
-    try {
-      final lobbyId = await _connectionService.steamTransport.pendingInvite();
-      if (lobbyId == null || lobbyId.isEmpty) return;
-      await _connectionService.steamTransport.clearPendingInvite();
-      if (!mounted) return;
-      // 先只读元数据：double 门槛要补密码，否则进了大厅也过不了 HELLO 校验。
-      final info = await _connectionService.steamTransport.peekLobby(lobbyId);
-      String? extra;
-      if (info.gate == kSteamLobbyGateDouble) {
-        extra = await _askSteamInvitePassword(info);
-        if (extra == null) return;
-      }
-      await _connectionService.joinSteamLobby(
-        lobbyId: lobbyId,
-        gameId: info.gameId,
-        gameName: info.name,
-        extraPassword: extra,
-        displayName: info.name,
-      );
-      if (!mounted) return;
-      showAppToast(context, '已加入好友的房间「${info.name}」');
-    } catch (e) {
-      appLogger.w('[Dashboard] 好友邀请加入失败: $e');
-      if (mounted) showAppToast(context, '好友邀请加入失败：${errorText(e)}');
-    } finally {
-      _steamInviteBusy = false;
-    }
-  }
-
-  Future<String?> _askSteamInvitePassword(SteamLobbyInfo info) {
-    final controller = TextEditingController();
-    return showDialog<String>(
-      context: context,
-      barrierColor: astralDialogBarrierColor,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('好友邀请'),
-        content: SizedBox(
-          width: 380,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('「${info.name}」设置了额外密码，请输入后加入。'),
-              const SizedBox(height: 12),
-              TextField(
-                controller: controller,
-                autofocus: true,
-                obscureText: true,
-                decoration: const InputDecoration(labelText: '额外密码'),
-                onSubmitted: (v) => Navigator.pop(dialogContext, v.trim()),
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('取消'),
-          ),
-          FilledButton(
-            onPressed: () =>
-                Navigator.pop(dialogContext, controller.text.trim()),
-            child: const Text('加入'),
-          ),
-        ],
-      ),
-    ).then((value) => (value == null || value.isEmpty) ? null : value);
   }
 
   Future<void> _handleShareRoom() async {
@@ -286,7 +191,6 @@ class _DashboardPageState extends State<DashboardPage> {
       context,
       catalog: catalog,
       onRequestAdapt: _openGameAdaptIssue,
-      steamMode: _connectionService.steamModeActive,
     );
     if (selected == null) return;
 
@@ -294,8 +198,7 @@ class _DashboardPageState extends State<DashboardPage> {
       await _connectionService.createAndConnect(
         gameId: selected.game.id,
         gameName: selected.game.displayName,
-        gate: selected.gate,
-        extraPassword: selected.extraPassword,
+        displayName: selected.displayName,
       );
       if (!mounted) return;
       showAppToast(context, '已开房，去分享发给好友');
@@ -310,12 +213,6 @@ class _DashboardPageState extends State<DashboardPage> {
   Future<void> _handleJoinRoom() async {
     if (_connectionService.isConnecting.value) {
       if (mounted) showAppToast(context, '正在连接中，请稍候…');
-      return;
-    }
-    // Steam 模式没有短码：切到 Steam 页，房间列表会随页面进入自动刷新。
-    if (_connectionService.steamModeActive) {
-      getIt<ShellNavigationService>().openServersTab();
-      if (mounted) showAppToast(context, '房间列表在 Steam 页下方');
       return;
     }
     final codeController = TextEditingController();

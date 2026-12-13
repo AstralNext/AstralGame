@@ -5,7 +5,6 @@ import 'dart:math';
 import 'package:astral_game/data/models/active_room_session.dart';
 import 'package:astral_game/data/models/game_assist_rules.dart';
 import 'package:astral_game/data/models/server_mod.dart';
-import 'package:astral_game/data/models/transport_mode.dart';
 import 'package:astral_game/data/services/app_settings_service.dart';
 import 'package:astral_game/data/services/easytier_core_event_bus.dart';
 import 'package:astral_game/data/services/game_assist_rules_service.dart';
@@ -17,11 +16,9 @@ import 'package:astral_game/data/services/peer_rpc/peer_rpc_client.dart';
 import 'package:astral_game/data/services/peer_rpc/peer_rpc_router.dart';
 import 'package:astral_game/data/services/room_assist_service.dart';
 import 'package:astral_game/data/services/share_code_service.dart';
-import 'package:astral_game/data/services/steam_transport_service.dart';
 import 'package:astral_game/data/services/vpn_manager.dart';
 import 'package:astral_game/data/state/connection_phase.dart';
 import 'package:astral_game/data/state/room_state.dart';
-import 'package:astral_game/data/state/settings_state.dart';
 import 'package:astral_game/utils/logger.dart';
 import 'package:astral_game/utils/room_share.dart';
 import 'package:astral_game/utils/runtime_platform.dart';
@@ -46,7 +43,6 @@ class ConnectionService {
     this._peerRpc,
     this._peerRpcRouter,
     this._coreEvents,
-    this._settingsState,
   );
 
   final P2PConfigService _p2pConfig;
@@ -62,33 +58,6 @@ class ConnectionService {
   final PeerRpcClient _peerRpc;
   final PeerRpcRouter _peerRpcRouter;
   final EasyTierCoreEventBus _coreEvents;
-  final SettingsState _settingsState;
-
-  /// Steam 组网（SDR 虚拟局域网）传输实现；EasyTier 模式不启用。
-  final SteamTransportService _steam = SteamTransportService();
-
-  /// 当前设置是否要求走 Steam 组网。
-  ///
-  /// 以运行时的 [SettingsState.transportMode] 为准，不再回读本地存储：
-  /// 自检启动（`--steam-selftest`）等场景只改内存模式、不落盘，读存储会
-  /// 把 Steam 建房错当成 EasyTier，进而误报「请先启用服务器」。
-  /// 平台与实验性开关仍统一由 [SettingsState.transportGate] 判定。
-  bool get _steamModeActive =>
-      _settingsState.transportMode.value == TransportMode.steam &&
-      _settingsState.transportGate.isAvailable(TransportMode.steam);
-
-  /// 预热 Steam 客户端与 SDR 中继。
-  ///
-  /// `SteamAPI_Init` 与 SDR 就绪通常要数秒；在切换模式 / 应用启动时先跑起来，
-  /// 点「创建房间」时 `waitReady` 基本能立刻返回，不用在对话框关掉后干等。
-  Future<void> prewarmSteamTransport() async {
-    if (!_steamModeActive) return;
-    try {
-      await _steam.status();
-    } catch (e) {
-      appLogger.w('[ConnectionService] Steam 预热失败: $e');
-    }
-  }
 
   /// 桌面端虚拟网卡（Wintun / Linux tun）创建超时。
   ///
@@ -224,21 +193,10 @@ class ConnectionService {
     required String gameId,
     required String gameName,
     String? displayName,
-    String gate = kSteamLobbyGateBasic,
-    String? extraPassword,
   }) async {
     _beginConnectionAttempt();
     try {
       lastOfflineInvite = null;
-      if (_steamModeActive) {
-        return await _createSteamRoom(
-          gameId: gameId,
-          gameName: gameName,
-          displayName: displayName,
-          gate: gate,
-          extraPassword: extraPassword,
-        );
-      }
       final hostPeers = _p2pConfig.enabledPeers();
       if (hostPeers.isEmpty) {
         throw StateError('请先在服务器列表中启用至少一个服务器，再创建房间');
@@ -301,250 +259,6 @@ class ConnectionService {
         }
         rethrow;
       }
-    } finally {
-      _endConnectionAttempt();
-    }
-  }
-
-  /// Steam 组网建房：wintun 虚拟网卡 + Steam SDR 星型局域网（房主转发）。
-  Future<ActiveRoomSession> _createSteamRoom({
-    required String gameId,
-    required String gameName,
-    String? displayName,
-    String gate = kSteamLobbyGateBasic,
-    String? extraPassword,
-  }) async {
-    final status = await _steam.waitReady();
-    if (!SteamTransportService.isReady(status)) {
-      throw StateError('${SteamTransportService.describeNotReady(status)}，请稍后重试。');
-    }
-    if (status.steamId.isEmpty) {
-      throw StateError('未获取到 SteamID：请先启动并登录 Steam 客户端。');
-    }
-
-    final networkName = 'ag_${_randomId(10)}';
-    final extra = extraPassword?.trim() ?? '';
-    final secret = composeSteamJoinToken(extraPassword: extra);
-    final effectiveGate = extra.isNotEmpty ? kSteamLobbyGateDouble : gate;
-    final label = (displayName == null || displayName.trim().isEmpty)
-        ? gameName
-        : displayName.trim();
-
-    try {
-      await _steam.createLobby(
-        gameId: gameId,
-        name: label,
-        gate: effectiveGate,
-        maxMembers: 8,
-        joinToken: secret,
-        nickname: status.persona,
-      );
-      _peerRpc.bindSteam();
-      await _peerRpcRouter.startSteam();
-      _nodeManagement.startSteam();
-    } catch (e) {
-      await _unbindPeerRpc();
-      _nodeManagement.stop();
-      await _steam.stop();
-      rethrow;
-    }
-    // 游戏辅助是增值能力，失败只记日志，不阻断组网。
-    try {
-      await _startGameAssist(gameId: gameId, isHost: true);
-    } catch (e) {
-      appLogger.w('[ConnectionService] Steam 辅助服务启动失败: $e');
-    }
-
-    final payload = RoomInvitePayload(
-      gameId: gameId,
-      gameName: gameName,
-      networkName: networkName,
-      networkSecret: secret,
-      peers: const <PeerEndpoint>[],
-      displayName: label,
-      transport: 'steam',
-      hostSteamId: status.steamId,
-    );
-    lastOfflineInvite = encodeOfflineInvite(payload);
-
-    String? shortCode;
-    try {
-      final created = await _shareCodes.createOrReuse(payload);
-      shortCode = created.code;
-    } catch (e) {
-      appLogger.w('[ConnectionService] Steam 房间短码不可用，改用离线邀请: $e');
-    }
-
-    final session = ActiveRoomSession(
-      isHost: true,
-      gameId: gameId,
-      gameName: gameName,
-      networkName: networkName,
-      networkSecret: secret,
-      displayName: label,
-      shortCode: shortCode,
-      peers: const <PeerEndpoint>[],
-      transport: 'steam',
-      hostSteamId: status.steamId,
-    );
-    _roomState.setSession(session);
-    _roomState.setConnected(true, clearSession: false);
-    await _appSettings.setLastRoomPayload(payload);
-    appLogger.i(
-      '[ConnectionService] Steam 组网房间已建立: $gameName vip=${status.virtualIp}',
-    );
-    return session;
-  }
-
-  /// Steam 组网加入：连到房主 SteamID，加入同一虚拟局域网。
-  Future<ActiveRoomSession> _joinSteamRoom(
-    RoomInvitePayload payload, {
-    String? shortCode,
-  }) async {
-    final hostId = payload.hostSteamId?.trim() ?? '';
-    if (hostId.isEmpty) {
-      throw StateError('邀请缺少房主 SteamID，请让房主用新版重新分享。');
-    }
-    if (payload.networkSecret.isEmpty) {
-      throw StateError('邀请缺少房间口令，请让房主重新分享。');
-    }
-
-    // 邀请里只需要房主 SteamID 与房间口令，虚拟 IP 由房主分配。
-    final status = await _steam.waitReady();
-    if (!SteamTransportService.isReady(status)) {
-      throw StateError('${SteamTransportService.describeNotReady(status)}，请稍后重试。');
-    }
-
-    try {
-      await _steam.startGuest(
-        hostSteamId: hostId,
-        joinToken: payload.networkSecret,
-        nickname: status.persona,
-        gameId: payload.gameId,
-      );
-      _peerRpc.bindSteam();
-      await _peerRpcRouter.startSteam();
-      _nodeManagement.startSteam();
-    } catch (e) {
-      await _unbindPeerRpc();
-      _nodeManagement.stop();
-      await _steam.stop();
-      rethrow;
-    }
-
-    final session = ActiveRoomSession(
-      isHost: false,
-      gameId: payload.gameId,
-      gameName: payload.gameName.isEmpty ? '房间' : payload.gameName,
-      networkName: payload.networkName,
-      networkSecret: payload.networkSecret,
-      displayName: payload.displayName?.isNotEmpty == true
-          ? payload.displayName!
-          : (payload.gameName.isEmpty ? payload.networkName : payload.gameName),
-      shortCode: shortCode,
-      peers: payload.peers,
-      transport: 'steam',
-      hostSteamId: hostId,
-    );
-    _roomState.setSession(session);
-    // 辅助服务失败不影响「传输可用」这一判断，不能反过来把连接判失败。
-    try {
-      await _startGameAssist(gameId: payload.gameId, isHost: false);
-    } catch (e) {
-      appLogger.w('[ConnectionService] Steam 辅助服务启动失败: $e');
-    }
-    _roomState.setConnected(true, clearSession: false);
-    _armGuestPresenceWatch();
-    appLogger.i(
-      '[ConnectionService] 已加入 Steam 组网房间: host=$hostId '
-      'vip=${status.virtualIp}',
-    );
-    return session;
-  }
-
-  /// 供 UI 直接使用大厅能力（搜索 / 邀请界面 / 待处理邀请）。
-  SteamTransportService get steamTransport => _steam;
-
-  /// 当前是否处于 Steam 组网模式（大厅搜房入口只在此时显示）。
-  bool get steamModeActive => _steamModeActive;
-
-  /// 从大厅搜索结果直接进房。
-  ///
-  /// 与邀请进房的区别：口令由「全工具基础口令 + 用户输入的可选额外密码」
-  /// 拼成，房主与客人无需交换任何离线邀请串。
-  Future<ActiveRoomSession> joinSteamLobby({
-    required String lobbyId,
-    required String gameId,
-    required String gameName,
-    String? extraPassword,
-    String? displayName,
-  }) async {
-    _beginConnectionAttempt();
-    try {
-      final reason = _settingsState.transportGate.unavailableReason(
-        TransportMode.steam,
-      );
-      if (reason != null) throw StateError('$reason，无法加入该房间。');
-      final status = await _steam.waitReady();
-      if (!SteamTransportService.isReady(status)) {
-        throw StateError('${SteamTransportService.describeNotReady(status)}，请稍后重试。');
-      }
-      final token = composeSteamJoinToken(extraPassword: extraPassword);
-      final info = await _steam.joinLobby(
-        lobbyId: lobbyId,
-        gameId: gameId,
-        joinToken: token,
-        nickname: status.persona,
-      );
-      try {
-        _peerRpc.bindSteam();
-        await _peerRpcRouter.startSteam();
-        _nodeManagement.startSteam();
-      } catch (e) {
-        await _unbindPeerRpc();
-        _nodeManagement.stop();
-        await _steam.leaveLobby();
-        rethrow;
-      }
-      final label = (displayName == null || displayName.trim().isEmpty)
-          ? (gameName.isEmpty ? '房间' : gameName)
-          : displayName.trim();
-      final resolvedGameId = info.gameId.isEmpty ? gameId : info.gameId;
-      final payload = RoomInvitePayload(
-        gameId: resolvedGameId,
-        gameName: gameName,
-        networkName: 'ag_${info.lobbyId}',
-        networkSecret: token,
-        peers: const <PeerEndpoint>[],
-        displayName: label,
-        transport: 'steam',
-        hostSteamId: info.hostSteamId,
-      );
-      final session = ActiveRoomSession(
-        isHost: false,
-        gameId: resolvedGameId,
-        gameName: gameName.isEmpty ? '房间' : gameName,
-        networkName: payload.networkName,
-        networkSecret: token,
-        displayName: label,
-        peers: const <PeerEndpoint>[],
-        transport: 'steam',
-        hostSteamId: info.hostSteamId,
-      );
-      _roomState.setSession(session);
-      try {
-        await _startGameAssist(gameId: resolvedGameId, isHost: false);
-      } catch (e) {
-        appLogger.w('[ConnectionService] Steam 辅助服务启动失败: $e');
-      }
-      _roomState.setConnected(true, clearSession: false);
-      _armGuestPresenceWatch();
-      await _appSettings.setLastRoomPayload(payload);
-      appLogger.i(
-        '[ConnectionService] 已通过大厅加入 Steam 房间: '
-        'lobby=$lobbyId host=${info.hostSteamId}',
-      );
-      return session;
     } finally {
       _endConnectionAttempt();
     }
@@ -645,8 +359,6 @@ class ConnectionService {
       networkSecret: session.networkSecret,
       peers: session.peers,
       displayName: session.displayName,
-      transport: session.transport,
-      hostSteamId: session.hostSteamId,
     );
   }
 
@@ -654,15 +366,6 @@ class ConnectionService {
     RoomInvitePayload payload, {
     String? shortCode,
   }) async {
-    if (payload.isSteamTransport) {
-      // 邀请 / 收藏 / 启动自动进房都汇到这里：模式不可用时给出可读原因，
-      // 不静默改走 EasyTier（Steam 房间没有 EasyTier 的 peer 信息，改了也进不去）。
-      final reason = _settingsState.transportGate.unavailableReason(
-        TransportMode.steam,
-      );
-      if (reason != null) throw StateError('$reason，无法加入该房间。');
-      return _joinSteamRoom(payload, shortCode: shortCode);
-    }
     final invitePeers = joinableInvitePeers(payload);
 
     final session = ActiveRoomSession(
@@ -730,12 +433,8 @@ class ConnectionService {
     final session = _roomState.session.value;
     if (session == null || !session.isHost) return null;
     if (session.networkSecret.isEmpty) return null;
-    final isTunnel = session.isSteamTransport;
-    // Steam 组网没有服务器列表，进房只靠房主连接信息。
-    final hostPeers = isTunnel
-        ? const <PeerEndpoint>[]
-        : _p2pConfig.enabledPeers();
-    if (!isTunnel && hostPeers.isEmpty) return null;
+    final hostPeers = _p2pConfig.enabledPeers();
+    if (hostPeers.isEmpty) return null;
     final payload = RoomInvitePayload(
       gameId: session.gameId,
       gameName: session.gameName,
@@ -743,8 +442,6 @@ class ConnectionService {
       networkSecret: session.networkSecret,
       peers: hostPeers,
       displayName: session.displayName,
-      transport: session.transport,
-      hostSteamId: session.hostSteamId,
     );
     return encodeOfflineInvite(payload);
   }
@@ -1011,15 +708,6 @@ class ConnectionService {
     if (!preservePhase) {
       _roomState.connection.beginDisconnecting();
     }
-    final session = _roomState.session.value;
-    if (session?.isSteamTransport == true) {
-      await _unbindPeerRpc();
-      try {
-        await _steam.stop();
-      } catch (e) {
-        appLogger.w('[ConnectionService] 关闭 Steam 组网失败: $e');
-      }
-    }
     await _roomAssist.stopAll();
     await _gameInject.stop();
     await _openGames.stop();
@@ -1029,9 +717,7 @@ class ConnectionService {
     if (RuntimePlatform.isAndroid) {
       await _vpnManager.stop();
     }
-    // Steam 组网没有 EasyTier 实例，伪 instanceId 不能传给 Rust。
-    if (instanceId != null &&
-        instanceId != NodeManagementService.steamInstanceId) {
+    if (instanceId != null) {
       try {
         await closeInstance(instanceId: instanceId);
       } catch (e, st) {
@@ -1087,27 +773,6 @@ class ConnectionService {
   void _disarmGuestPresenceWatch() {
     _guestPresenceDispose?.call();
     _guestPresenceDispose = null;
-  }
-
-  /// Steam 分支不经过 [_connectAndStartServices]，这里补齐与具体传输
-  /// 无关的游戏辅助：Mono 注入与「开放游戏」列表。魔法墙仍只在 EasyTier 模式
-  /// 启用（Steam 靠虚拟网卡泛洪做局域网发现，不做物理网卡旁路）。
-  ///
-  /// 辅助能力失败不应连带拆掉已经建立的房间，因此逐项吞掉异常并记日志。
-  Future<void> _startGameAssist({
-    required String gameId,
-    required bool isHost,
-  }) async {
-    try {
-      await _gameInject.startForRoom(gameId: gameId);
-    } catch (e) {
-      appLogger.w('[ConnectionService] 游戏注入启动失败: $e', error: e);
-    }
-    try {
-      await _openGames.startForRoom(isHost: isHost, gameId: gameId);
-    } catch (e) {
-      appLogger.w('[ConnectionService] 开放游戏列表启动失败: $e', error: e);
-    }
   }
 
   /// 等待 EasyTier 实例真正进入 Running，超时返回 false。
@@ -1339,6 +1004,7 @@ class ConnectionService {
   /// RFC1918 私网地址；排除 100.64/10（运营商 CGNAT）与 100.100.100.x 虚拟网。
   static bool _isPrivateLanV4(List<int> o) {
     if (o[0] == 10) return true;
+    if (o[1] >= 16 && o[1] <= 31) return true;
     if (o[0] == 172 && o[1] >= 16 && o[1] <= 31) return true;
     if (o[0] == 192 && o[1] == 168) return true;
     return false;

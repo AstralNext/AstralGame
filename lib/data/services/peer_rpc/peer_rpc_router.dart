@@ -3,7 +3,6 @@ import 'dart:typed_data';
 
 import 'package:astral_game/utils/logger.dart';
 import 'package:astral_game/src/rust/api/p2p.dart';
-import 'package:astral_game/src/rust/api/steam.dart' as rust_steam;
 
 import 'peer_rpc_codec.dart';
 import 'peer_rpc_exception.dart';
@@ -17,9 +16,7 @@ typedef MethodHandler = FutureOr<dynamic> Function(dynamic params);
 typedef NotificationListener =
     void Function(String channel, dynamic params, int fromPeerId);
 
-/// 替代旧 `NodeNetServer` 的 peer-RPC 路由器。
-///
-/// 后端有两种：EasyTier 实例（按 instanceId）与 Steam 组网房间（没有 instanceId）。
+/// peer-RPC 路由器（仅 EasyTier 实例后端）。
 class PeerRpcRouter {
   PeerRpcRouter();
 
@@ -29,12 +26,11 @@ class PeerRpcRouter {
   // ignore: cancel_subscriptions
   StreamSubscription<AppInboundEventC>? _inboundSub;
   String? _instanceId;
-  bool _steam = false;
 
   /// 是否打印每个入站事件的概览。频繁场景下默认关闭，避免刷屏。
   static const bool _accessLog = false;
 
-  bool get isRunning => _steam || _instanceId != null;
+  bool get isRunning => _instanceId != null;
   String? get instanceId => _instanceId;
   int get methodsCount => _methods.length;
 
@@ -59,20 +55,10 @@ class PeerRpcRouter {
   Future<void> start(String instanceId) async {
     await stop();
     _instanceId = instanceId;
-    _steam = false;
     _wire(subscribeAppInbound(instanceId: instanceId), 'instance=$instanceId');
     appLogger.d(
       '[PeerRpcRouter] 已启动 instance=$instanceId methods=$methodsCount',
     );
-  }
-
-  /// 绑定到 Steam 组网房间并开始监听入站事件。
-  Future<void> startSteam() async {
-    await stop();
-    _instanceId = null;
-    _steam = true;
-    _wire(rust_steam.steamSubscribeAppInbound(), 'steam');
-    appLogger.d('[PeerRpcRouter] 已启动 steam methods=$methodsCount');
   }
 
   void _wire(Stream<AppInboundEventC> stream, String label) {
@@ -88,7 +74,6 @@ class PeerRpcRouter {
       onDone: () {
         if (isRunning) {
           _instanceId = null;
-          _steam = false;
           _inboundSub = null;
           appLogger.d('[PeerRpcRouter] 入站流已关闭 $label');
         }
@@ -99,12 +84,11 @@ class PeerRpcRouter {
   /// 停止监听并清理状态。
   Future<void> stop() async {
     final sub = _inboundSub;
-    final label = _steam ? 'steam' : _instanceId;
+    final label = _instanceId;
     _inboundSub = null;
     _instanceId = null;
-    _steam = false;
     // FRB 的 Rust 流是 `async*` + `await for(ReceivePort)`：源端口未关闭时
-    // `cancel()` 返回的 Future 永远不会完成（Steam sink 是常驻的全局对象）。
+    // `cancel()` 返回的 Future 永远不会完成。
     // 取消一旦发起就不会再派发事件，因此只发起、不等待，避免退出房间被卡死。
     if (sub != null) unawaited(sub.cancel());
     if (label != null) {
@@ -230,14 +214,7 @@ class PeerRpcRouter {
     Uint8List payload,
   ) async {
     final id = _instanceId;
-    if (_steam) {
-      await rust_steam.steamAppCallReply(
-        token: token,
-        status: status,
-        errorMsg: errorMsg,
-        payload: payload,
-      );
-    } else if (id != null) {
+    if (id != null) {
       await appCallReply(
         instanceId: id,
         token: token,

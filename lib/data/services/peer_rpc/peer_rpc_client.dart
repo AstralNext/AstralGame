@@ -2,14 +2,11 @@ import 'dart:async';
 
 import 'package:astral_game/utils/logger.dart';
 import 'package:astral_game/src/rust/api/p2p.dart';
-import 'package:astral_game/src/rust/api/steam.dart' as rust_steam;
 
 import 'peer_rpc_codec.dart';
 import 'peer_rpc_exception.dart';
 
-/// 替代旧 `NodeNetClient` 的 peer-RPC 客户端封装。
-///
-/// 后端有两种：EasyTier 实例（按 instanceId）与 Steam 组网房间（没有 instanceId）。
+/// peer-RPC 客户端封装（仅 EasyTier 实例后端）。
 class PeerRpcClient {
   PeerRpcClient();
 
@@ -20,29 +17,20 @@ class PeerRpcClient {
   static const bool _verboseLog = false;
 
   String? _instanceId;
-  bool _steam = false;
 
-  /// 是否已经绑定到一个运行中的实例 / Steam 房间。
-  bool get isBound => _steam || _instanceId != null;
+  /// 是否已经绑定到一个运行中的实例。
+  bool get isBound => _instanceId != null;
 
   /// 绑定/解绑当前 EasyTier instance。传 `null` 解绑。
   void bindInstance(String? instanceId) {
-    _steam = false;
     _instanceId = (instanceId == null || instanceId.isEmpty)
         ? null
         : instanceId;
   }
 
-  /// 绑定到 Steam 组网房间（没有 EasyTier instanceId）。
-  void bindSteam() {
-    _instanceId = null;
-    _steam = true;
-  }
-
   /// 释放资源（兼容旧 `dispose()` 接口）。
   void dispose() {
     _instanceId = null;
-    _steam = false;
   }
 
   /// 发送请求-响应 RPC，等待对端 handler 回包。
@@ -58,24 +46,15 @@ class PeerRpcClient {
     final AppCallResultC result;
     try {
       final payload = encodeRpcPayload(params);
-      result = _steam
-          ? await rust_steam.steamAppCall(
-              dstPeerId: peerId,
-              channel: channel,
-              requestId: BigInt.zero,
-              payload: payload,
-              flags: 0,
-              timeoutMs: timeout.inMilliseconds,
-            )
-          : await appCall(
-              instanceId: _instanceId!,
-              dstPeerId: peerId,
-              channel: channel,
-              requestId: BigInt.zero,
-              payload: payload,
-              flags: 0,
-              timeoutMs: timeout.inMilliseconds,
-            );
+      result = await appCall(
+        instanceId: _instanceId!,
+        dstPeerId: peerId,
+        channel: channel,
+        requestId: BigInt.zero,
+        payload: payload,
+        flags: 0,
+        timeoutMs: timeout.inMilliseconds,
+      );
     } on TimeoutException {
       throw RpcException(-32000, 'Request timeout');
     } catch (e) {
@@ -120,21 +99,13 @@ class PeerRpcClient {
     _ensureBound();
     try {
       final payload = encodeRpcPayload(params);
-      if (_steam) {
-        await rust_steam.steamAppNotify(
-          dstPeerId: peerId,
-          channel: channel,
-          payload: payload,
-        );
-      } else {
-        await appNotify(
-          instanceId: _instanceId!,
-          dstPeerId: peerId,
-          channel: channel,
-          payload: payload,
-          timeoutMs: timeout.inMilliseconds,
-        );
-      }
+      await appNotify(
+        instanceId: _instanceId!,
+        dstPeerId: peerId,
+        channel: channel,
+        payload: payload,
+        timeoutMs: timeout.inMilliseconds,
+      );
     } on TimeoutException {
       throw RpcException(-32000, 'Request timeout');
     } catch (e) {
@@ -149,16 +120,11 @@ class PeerRpcClient {
   Future<int> ping(int peerId, {Duration timeout = defaultTimeout}) async {
     _ensureBound();
     try {
-      final rtt = _steam
-          ? await rust_steam.steamPeerPing(
-              dstPeerId: peerId,
-              timeoutMs: timeout.inMilliseconds,
-            )
-          : await peerPing(
-              instanceId: _instanceId!,
-              dstPeerId: peerId,
-              timeoutMs: timeout.inMilliseconds,
-            );
+      final rtt = await peerPing(
+        instanceId: _instanceId!,
+        dstPeerId: peerId,
+        timeoutMs: timeout.inMilliseconds,
+      );
       return rtt.toInt();
     } catch (e) {
       throw RpcException(-32603, 'ping error: $e');
@@ -169,7 +135,7 @@ class PeerRpcClient {
     if (!isBound) {
       throw RpcException(
         -32002,
-        'PeerRpcClient is not bound (call bindInstance / bindSteam first)',
+        'PeerRpcClient is not bound (call bindInstance first)',
       );
     }
   }

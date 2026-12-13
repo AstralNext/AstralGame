@@ -34,17 +34,16 @@ class RoomInvitePayloadRecord {
   String? displayName;
   List<PeerEndpointRecord> peers = [];
 
-  /// 传输方式（`easytier` / `steam`）。旧记录读出来可能是空串或已移除的模式，
-  /// 由 [toBookmark] 统一归一化。
-  String transport = '';
-
-  /// Steam 组网的房主 SteamID。
-  String? hostSteamId;
-
   /// 旧版 Isar 属性槽位占位。
   ///
   /// 删除字段会让后续属性的 id 前移，老数据库里的 transport / peers 等字段
   /// 会整体错位。保留一个同位置的废弃字符串槽位，保证其余属性 id 稳定。
+  String? legacyTransportSlot;
+
+  /// 旧版 Isar 属性槽位占位（房主 SteamID 已删除）。
+  String? legacyHostSteamIdSlot;
+
+  /// 旧版 Isar 属性槽位占位。
   String? hostLegacyKey;
 }
 
@@ -62,8 +61,6 @@ BookmarkRecord toRecord(Bookmark b) {
     ..networkName = b.payload.networkName
     ..networkSecret = b.payload.networkSecret
     ..displayName = b.payload.displayName
-    ..transport = b.payload.transport
-    ..hostSteamId = b.payload.hostSteamId
     ..peers = [
       for (final e in b.payload.peers) PeerEndpointRecord()..uri = e.uri,
     ];
@@ -87,8 +84,6 @@ Bookmark toBookmark(BookmarkRecord r) => Bookmark(
         networkSecret: r.payload.networkSecret,
         peers: [for (final e in r.payload.peers) PeerEndpoint(uri: e.uri)],
         displayName: r.payload.displayName,
-        transport: normalizeTransportValue(r.payload.transport),
-        hostSteamId: r.payload.hostSteamId,
       ),
       savedAt: r.savedAt,
       lastUsedAt: r.lastUsedAt,

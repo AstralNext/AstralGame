@@ -9,7 +9,6 @@ import 'api/magic_wall.dart';
 import 'api/multicast.dart';
 import 'api/p2p.dart';
 import 'api/process.dart';
-import 'api/steam.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:ffi' as ffi;
@@ -115,11 +114,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  RustStreamSink<SteamStatusInfo> dco_decode_StreamSink_steam_status_info_Sse(
-    dynamic raw,
-  );
-
-  @protected
   String dco_decode_String(dynamic raw);
 
   @protected
@@ -212,12 +206,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw);
 
   @protected
-  List<SteamLobbyInfo> dco_decode_list_steam_lobby_info(dynamic raw);
-
-  @protected
-  List<SteamMemberInfo> dco_decode_list_steam_member_info(dynamic raw);
-
-  @protected
   MagicWallRule dco_decode_magic_wall_rule(dynamic raw);
 
   @protected
@@ -234,21 +222,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   (BigInt, BigInt, BigInt) dco_decode_record_usize_u_64_u_64(dynamic raw);
-
-  @protected
-  SteamLobbyDiag dco_decode_steam_lobby_diag(dynamic raw);
-
-  @protected
-  SteamLobbyInfo dco_decode_steam_lobby_info(dynamic raw);
-
-  @protected
-  SteamMemberInfo dco_decode_steam_member_info(dynamic raw);
-
-  @protected
-  SteamRoomInfo dco_decode_steam_room_info(dynamic raw);
-
-  @protected
-  SteamStatusInfo dco_decode_steam_status_info(dynamic raw);
 
   @protected
   int dco_decode_u_16(dynamic raw);
@@ -343,11 +316,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   RustStreamSink<CoreLogEventC> sse_decode_StreamSink_core_log_event_c_Sse(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  RustStreamSink<SteamStatusInfo> sse_decode_StreamSink_steam_status_info_Sse(
     SseDeserializer deserializer,
   );
 
@@ -458,16 +426,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer);
 
   @protected
-  List<SteamLobbyInfo> sse_decode_list_steam_lobby_info(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  List<SteamMemberInfo> sse_decode_list_steam_member_info(
-    SseDeserializer deserializer,
-  );
-
-  @protected
   MagicWallRule sse_decode_magic_wall_rule(SseDeserializer deserializer);
 
   @protected
@@ -486,21 +444,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   (BigInt, BigInt, BigInt) sse_decode_record_usize_u_64_u_64(
     SseDeserializer deserializer,
   );
-
-  @protected
-  SteamLobbyDiag sse_decode_steam_lobby_diag(SseDeserializer deserializer);
-
-  @protected
-  SteamLobbyInfo sse_decode_steam_lobby_info(SseDeserializer deserializer);
-
-  @protected
-  SteamMemberInfo sse_decode_steam_member_info(SseDeserializer deserializer);
-
-  @protected
-  SteamRoomInfo sse_decode_steam_room_info(SseDeserializer deserializer);
-
-  @protected
-  SteamStatusInfo sse_decode_steam_status_info(SseDeserializer deserializer);
 
   @protected
   int sse_decode_u_16(SseDeserializer deserializer);
@@ -612,12 +555,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_StreamSink_core_log_event_c_Sse(
     RustStreamSink<CoreLogEventC> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_StreamSink_steam_status_info_Sse(
-    RustStreamSink<SteamStatusInfo> self,
     SseSerializer serializer,
   );
 
@@ -775,18 +712,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_list_steam_lobby_info(
-    List<SteamLobbyInfo> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_steam_member_info(
-    List<SteamMemberInfo> self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_magic_wall_rule(MagicWallRule self, SseSerializer serializer);
 
   @protected
@@ -810,33 +735,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_record_usize_u_64_u_64(
     (BigInt, BigInt, BigInt) self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_steam_lobby_diag(
-    SteamLobbyDiag self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_steam_lobby_info(
-    SteamLobbyInfo self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_steam_member_info(
-    SteamMemberInfo self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_steam_room_info(SteamRoomInfo self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_steam_status_info(
-    SteamStatusInfo self,
     SseSerializer serializer,
   );
 

@@ -819,32 +819,32 @@ const RoomInvitePayloadRecordSchema = Schema(
       name: r'hostLegacyKey',
       type: IsarType.string,
     ),
-    r'hostSteamId': PropertySchema(
+    r'legacyHostSteamIdSlot': PropertySchema(
       id: 4,
-      name: r'hostSteamId',
+      name: r'legacyHostSteamIdSlot',
+      type: IsarType.string,
+    ),
+    r'legacyTransportSlot': PropertySchema(
+      id: 5,
+      name: r'legacyTransportSlot',
       type: IsarType.string,
     ),
     r'networkName': PropertySchema(
-      id: 5,
+      id: 6,
       name: r'networkName',
       type: IsarType.string,
     ),
     r'networkSecret': PropertySchema(
-      id: 6,
+      id: 7,
       name: r'networkSecret',
       type: IsarType.string,
     ),
     r'peers': PropertySchema(
-      id: 7,
+      id: 8,
       name: r'peers',
       type: IsarType.objectList,
 
       target: r'PeerEndpointRecord',
-    ),
-    r'transport': PropertySchema(
-      id: 8,
-      name: r'transport',
-      type: IsarType.string,
     ),
     r'v': PropertySchema(id: 9, name: r'v', type: IsarType.long),
   },
@@ -876,7 +876,13 @@ int _roomInvitePayloadRecordEstimateSize(
     }
   }
   {
-    final value = object.hostSteamId;
+    final value = object.legacyHostSteamIdSlot;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.legacyTransportSlot;
     if (value != null) {
       bytesCount += 3 + value.length * 3;
     }
@@ -895,7 +901,6 @@ int _roomInvitePayloadRecordEstimateSize(
       );
     }
   }
-  bytesCount += 3 + object.transport.length * 3;
   return bytesCount;
 }
 
@@ -909,16 +914,16 @@ void _roomInvitePayloadRecordSerialize(
   writer.writeString(offsets[1], object.gameId);
   writer.writeString(offsets[2], object.gameName);
   writer.writeString(offsets[3], object.hostLegacyKey);
-  writer.writeString(offsets[4], object.hostSteamId);
-  writer.writeString(offsets[5], object.networkName);
-  writer.writeString(offsets[6], object.networkSecret);
+  writer.writeString(offsets[4], object.legacyHostSteamIdSlot);
+  writer.writeString(offsets[5], object.legacyTransportSlot);
+  writer.writeString(offsets[6], object.networkName);
+  writer.writeString(offsets[7], object.networkSecret);
   writer.writeObjectList<PeerEndpointRecord>(
-    offsets[7],
+    offsets[8],
     allOffsets,
     PeerEndpointRecordSchema.serialize,
     object.peers,
   );
-  writer.writeString(offsets[8], object.transport);
   writer.writeLong(offsets[9], object.v);
 }
 
@@ -933,18 +938,18 @@ RoomInvitePayloadRecord _roomInvitePayloadRecordDeserialize(
   object.gameId = reader.readString(offsets[1]);
   object.gameName = reader.readString(offsets[2]);
   object.hostLegacyKey = reader.readStringOrNull(offsets[3]);
-  object.hostSteamId = reader.readStringOrNull(offsets[4]);
-  object.networkName = reader.readString(offsets[5]);
-  object.networkSecret = reader.readString(offsets[6]);
+  object.legacyHostSteamIdSlot = reader.readStringOrNull(offsets[4]);
+  object.legacyTransportSlot = reader.readStringOrNull(offsets[5]);
+  object.networkName = reader.readString(offsets[6]);
+  object.networkSecret = reader.readString(offsets[7]);
   object.peers =
       reader.readObjectList<PeerEndpointRecord>(
-        offsets[7],
+        offsets[8],
         PeerEndpointRecordSchema.deserialize,
         allOffsets,
         PeerEndpointRecord(),
       ) ??
       [];
-  object.transport = reader.readString(offsets[8]);
   object.v = reader.readLong(offsets[9]);
   return object;
 }
@@ -967,10 +972,12 @@ P _roomInvitePayloadRecordDeserializeProp<P>(
     case 4:
       return (reader.readStringOrNull(offset)) as P;
     case 5:
-      return (reader.readString(offset)) as P;
+      return (reader.readStringOrNull(offset)) as P;
     case 6:
       return (reader.readString(offset)) as P;
     case 7:
+      return (reader.readString(offset)) as P;
+    case 8:
       return (reader.readObjectList<PeerEndpointRecord>(
                 offset,
                 PeerEndpointRecordSchema.deserialize,
@@ -979,8 +986,6 @@ P _roomInvitePayloadRecordDeserializeProp<P>(
               ) ??
               [])
           as P;
-    case 8:
-      return (reader.readString(offset)) as P;
     case 9:
       return (reader.readLong(offset)) as P;
     default:
@@ -1776,10 +1781,10 @@ extension RoomInvitePayloadRecordQueryFilter
     RoomInvitePayloadRecord,
     QAfterFilterCondition
   >
-  hostSteamIdIsNull() {
+  legacyHostSteamIdSlotIsNull() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
-        const FilterCondition.isNull(property: r'hostSteamId'),
+        const FilterCondition.isNull(property: r'legacyHostSteamIdSlot'),
       );
     });
   }
@@ -1789,10 +1794,10 @@ extension RoomInvitePayloadRecordQueryFilter
     RoomInvitePayloadRecord,
     QAfterFilterCondition
   >
-  hostSteamIdIsNotNull() {
+  legacyHostSteamIdSlotIsNotNull() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
-        const FilterCondition.isNotNull(property: r'hostSteamId'),
+        const FilterCondition.isNotNull(property: r'legacyHostSteamIdSlot'),
       );
     });
   }
@@ -1802,11 +1807,11 @@ extension RoomInvitePayloadRecordQueryFilter
     RoomInvitePayloadRecord,
     QAfterFilterCondition
   >
-  hostSteamIdEqualTo(String? value, {bool caseSensitive = true}) {
+  legacyHostSteamIdSlotEqualTo(String? value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
         FilterCondition.equalTo(
-          property: r'hostSteamId',
+          property: r'legacyHostSteamIdSlot',
           value: value,
           caseSensitive: caseSensitive,
         ),
@@ -1819,7 +1824,7 @@ extension RoomInvitePayloadRecordQueryFilter
     RoomInvitePayloadRecord,
     QAfterFilterCondition
   >
-  hostSteamIdGreaterThan(
+  legacyHostSteamIdSlotGreaterThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
@@ -1828,7 +1833,7 @@ extension RoomInvitePayloadRecordQueryFilter
       return query.addFilterCondition(
         FilterCondition.greaterThan(
           include: include,
-          property: r'hostSteamId',
+          property: r'legacyHostSteamIdSlot',
           value: value,
           caseSensitive: caseSensitive,
         ),
@@ -1841,7 +1846,7 @@ extension RoomInvitePayloadRecordQueryFilter
     RoomInvitePayloadRecord,
     QAfterFilterCondition
   >
-  hostSteamIdLessThan(
+  legacyHostSteamIdSlotLessThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
@@ -1850,7 +1855,7 @@ extension RoomInvitePayloadRecordQueryFilter
       return query.addFilterCondition(
         FilterCondition.lessThan(
           include: include,
-          property: r'hostSteamId',
+          property: r'legacyHostSteamIdSlot',
           value: value,
           caseSensitive: caseSensitive,
         ),
@@ -1863,7 +1868,7 @@ extension RoomInvitePayloadRecordQueryFilter
     RoomInvitePayloadRecord,
     QAfterFilterCondition
   >
-  hostSteamIdBetween(
+  legacyHostSteamIdSlotBetween(
     String? lower,
     String? upper, {
     bool includeLower = true,
@@ -1873,7 +1878,7 @@ extension RoomInvitePayloadRecordQueryFilter
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
         FilterCondition.between(
-          property: r'hostSteamId',
+          property: r'legacyHostSteamIdSlot',
           lower: lower,
           includeLower: includeLower,
           upper: upper,
@@ -1889,11 +1894,11 @@ extension RoomInvitePayloadRecordQueryFilter
     RoomInvitePayloadRecord,
     QAfterFilterCondition
   >
-  hostSteamIdStartsWith(String value, {bool caseSensitive = true}) {
+  legacyHostSteamIdSlotStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
         FilterCondition.startsWith(
-          property: r'hostSteamId',
+          property: r'legacyHostSteamIdSlot',
           value: value,
           caseSensitive: caseSensitive,
         ),
@@ -1906,11 +1911,11 @@ extension RoomInvitePayloadRecordQueryFilter
     RoomInvitePayloadRecord,
     QAfterFilterCondition
   >
-  hostSteamIdEndsWith(String value, {bool caseSensitive = true}) {
+  legacyHostSteamIdSlotEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
         FilterCondition.endsWith(
-          property: r'hostSteamId',
+          property: r'legacyHostSteamIdSlot',
           value: value,
           caseSensitive: caseSensitive,
         ),
@@ -1923,11 +1928,11 @@ extension RoomInvitePayloadRecordQueryFilter
     RoomInvitePayloadRecord,
     QAfterFilterCondition
   >
-  hostSteamIdContains(String value, {bool caseSensitive = true}) {
+  legacyHostSteamIdSlotContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
         FilterCondition.contains(
-          property: r'hostSteamId',
+          property: r'legacyHostSteamIdSlot',
           value: value,
           caseSensitive: caseSensitive,
         ),
@@ -1940,11 +1945,11 @@ extension RoomInvitePayloadRecordQueryFilter
     RoomInvitePayloadRecord,
     QAfterFilterCondition
   >
-  hostSteamIdMatches(String pattern, {bool caseSensitive = true}) {
+  legacyHostSteamIdSlotMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
         FilterCondition.matches(
-          property: r'hostSteamId',
+          property: r'legacyHostSteamIdSlot',
           wildcard: pattern,
           caseSensitive: caseSensitive,
         ),
@@ -1957,10 +1962,10 @@ extension RoomInvitePayloadRecordQueryFilter
     RoomInvitePayloadRecord,
     QAfterFilterCondition
   >
-  hostSteamIdIsEmpty() {
+  legacyHostSteamIdSlotIsEmpty() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
-        FilterCondition.equalTo(property: r'hostSteamId', value: ''),
+        FilterCondition.equalTo(property: r'legacyHostSteamIdSlot', value: ''),
       );
     });
   }
@@ -1970,10 +1975,223 @@ extension RoomInvitePayloadRecordQueryFilter
     RoomInvitePayloadRecord,
     QAfterFilterCondition
   >
-  hostSteamIdIsNotEmpty() {
+  legacyHostSteamIdSlotIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
-        FilterCondition.greaterThan(property: r'hostSteamId', value: ''),
+        FilterCondition.greaterThan(
+          property: r'legacyHostSteamIdSlot',
+          value: '',
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    RoomInvitePayloadRecord,
+    RoomInvitePayloadRecord,
+    QAfterFilterCondition
+  >
+  legacyTransportSlotIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'legacyTransportSlot'),
+      );
+    });
+  }
+
+  QueryBuilder<
+    RoomInvitePayloadRecord,
+    RoomInvitePayloadRecord,
+    QAfterFilterCondition
+  >
+  legacyTransportSlotIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'legacyTransportSlot'),
+      );
+    });
+  }
+
+  QueryBuilder<
+    RoomInvitePayloadRecord,
+    RoomInvitePayloadRecord,
+    QAfterFilterCondition
+  >
+  legacyTransportSlotEqualTo(String? value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'legacyTransportSlot',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    RoomInvitePayloadRecord,
+    RoomInvitePayloadRecord,
+    QAfterFilterCondition
+  >
+  legacyTransportSlotGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'legacyTransportSlot',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    RoomInvitePayloadRecord,
+    RoomInvitePayloadRecord,
+    QAfterFilterCondition
+  >
+  legacyTransportSlotLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'legacyTransportSlot',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    RoomInvitePayloadRecord,
+    RoomInvitePayloadRecord,
+    QAfterFilterCondition
+  >
+  legacyTransportSlotBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'legacyTransportSlot',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    RoomInvitePayloadRecord,
+    RoomInvitePayloadRecord,
+    QAfterFilterCondition
+  >
+  legacyTransportSlotStartsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'legacyTransportSlot',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    RoomInvitePayloadRecord,
+    RoomInvitePayloadRecord,
+    QAfterFilterCondition
+  >
+  legacyTransportSlotEndsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'legacyTransportSlot',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    RoomInvitePayloadRecord,
+    RoomInvitePayloadRecord,
+    QAfterFilterCondition
+  >
+  legacyTransportSlotContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'legacyTransportSlot',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    RoomInvitePayloadRecord,
+    RoomInvitePayloadRecord,
+    QAfterFilterCondition
+  >
+  legacyTransportSlotMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'legacyTransportSlot',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    RoomInvitePayloadRecord,
+    RoomInvitePayloadRecord,
+    QAfterFilterCondition
+  >
+  legacyTransportSlotIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'legacyTransportSlot', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<
+    RoomInvitePayloadRecord,
+    RoomInvitePayloadRecord,
+    QAfterFilterCondition
+  >
+  legacyTransportSlotIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          property: r'legacyTransportSlot',
+          value: '',
+        ),
       );
     });
   }
@@ -2413,187 +2631,6 @@ extension RoomInvitePayloadRecordQueryFilter
         includeLower,
         upper,
         includeUpper,
-      );
-    });
-  }
-
-  QueryBuilder<
-    RoomInvitePayloadRecord,
-    RoomInvitePayloadRecord,
-    QAfterFilterCondition
-  >
-  transportEqualTo(String value, {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(
-          property: r'transport',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
-    });
-  }
-
-  QueryBuilder<
-    RoomInvitePayloadRecord,
-    RoomInvitePayloadRecord,
-    QAfterFilterCondition
-  >
-  transportGreaterThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          include: include,
-          property: r'transport',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
-    });
-  }
-
-  QueryBuilder<
-    RoomInvitePayloadRecord,
-    RoomInvitePayloadRecord,
-    QAfterFilterCondition
-  >
-  transportLessThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.lessThan(
-          include: include,
-          property: r'transport',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
-    });
-  }
-
-  QueryBuilder<
-    RoomInvitePayloadRecord,
-    RoomInvitePayloadRecord,
-    QAfterFilterCondition
-  >
-  transportBetween(
-    String lower,
-    String upper, {
-    bool includeLower = true,
-    bool includeUpper = true,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.between(
-          property: r'transport',
-          lower: lower,
-          includeLower: includeLower,
-          upper: upper,
-          includeUpper: includeUpper,
-          caseSensitive: caseSensitive,
-        ),
-      );
-    });
-  }
-
-  QueryBuilder<
-    RoomInvitePayloadRecord,
-    RoomInvitePayloadRecord,
-    QAfterFilterCondition
-  >
-  transportStartsWith(String value, {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.startsWith(
-          property: r'transport',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
-    });
-  }
-
-  QueryBuilder<
-    RoomInvitePayloadRecord,
-    RoomInvitePayloadRecord,
-    QAfterFilterCondition
-  >
-  transportEndsWith(String value, {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.endsWith(
-          property: r'transport',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
-    });
-  }
-
-  QueryBuilder<
-    RoomInvitePayloadRecord,
-    RoomInvitePayloadRecord,
-    QAfterFilterCondition
-  >
-  transportContains(String value, {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.contains(
-          property: r'transport',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
-    });
-  }
-
-  QueryBuilder<
-    RoomInvitePayloadRecord,
-    RoomInvitePayloadRecord,
-    QAfterFilterCondition
-  >
-  transportMatches(String pattern, {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.matches(
-          property: r'transport',
-          wildcard: pattern,
-          caseSensitive: caseSensitive,
-        ),
-      );
-    });
-  }
-
-  QueryBuilder<
-    RoomInvitePayloadRecord,
-    RoomInvitePayloadRecord,
-    QAfterFilterCondition
-  >
-  transportIsEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(property: r'transport', value: ''),
-      );
-    });
-  }
-
-  QueryBuilder<
-    RoomInvitePayloadRecord,
-    RoomInvitePayloadRecord,
-    QAfterFilterCondition
-  >
-  transportIsNotEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(property: r'transport', value: ''),
       );
     });
   }

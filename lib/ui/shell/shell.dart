@@ -5,7 +5,6 @@ import 'dart:io';
 import 'package:astral_game/config/app_dimensions.dart';
 import 'package:astral_game/config/theme.dart';
 import 'package:astral_game/data/models/active_room_session.dart';
-import 'package:astral_game/data/models/transport_mode.dart';
 import 'package:astral_game/data/services/app_settings_service.dart';
 import 'package:astral_game/data/services/connection_service.dart';
 import 'package:astral_game/data/services/firewall_service.dart';
@@ -36,7 +35,6 @@ import '../pages/bookmarks_page.dart';
 import '../pages/servers/server_dialog.dart';
 import '../pages/servers/servers_main_page.dart';
 import '../pages/settings/settings_main_page.dart';
-import '../pages/transport_info_page.dart';
 import '../widgets/navigation/bottom_nav.dart';
 import '../widgets/navigation/left_nav.dart';
 import '../widgets/navigation/navigation_item.dart';
@@ -54,10 +52,6 @@ class Shell extends StatefulWidget {
 
 class _ShellState extends State<Shell> with WindowListener, TrayListener {
   late List<NavigationItem> _navigationItems;
-
-  /// 当前导航项对应的联机模式；模式切换时重建服务器 Tab。
-  TransportMode _navTransportMode = TransportMode.easytier;
-  EffectCleanup? _transportModeEffect;
 
   /// 四个固定槽位各自的滚动控制器：重按当前 Tab 时回到顶部。
   late final List<ScrollController> _tabScrollControllers;
@@ -80,12 +74,11 @@ class _ShellState extends State<Shell> with WindowListener, TrayListener {
   static const _serversTabIndex = 1;
   static const _settingsSlotIndex = 3;
 
-  /// Steam 模式下没有「短码 + 服务器」的收藏对象，侧栏直接不展示该 Tab。
-  bool get _showBookmarks => _navTransportMode != TransportMode.steam;
+  /// 收藏恒展示。
+  bool get _showBookmarks => true;
 
-  /// 设置 Tab 的实际索引：Steam 模式少了收藏槽，整体前移一位。
-  int get _settingsTabIndex =>
-      _showBookmarks ? _settingsSlotIndex : _bookmarksSlotIndex;
+  /// 设置 Tab 固定在第 4 槽。
+  int get _settingsTabIndex => _settingsSlotIndex;
 
   @override
   void initState() {
@@ -118,28 +111,7 @@ class _ShellState extends State<Shell> with WindowListener, TrayListener {
       growable: false,
     );
 
-    _navTransportMode = _gatedTransportMode();
-    // 自检脚本拉起时直接落到 Steam Tab。
-    if (getIt<SettingsState>().steamSelfTestLaunch.value) {
-      _selectedIndex = _serversTabIndex;
-    }
     _buildNavigationItems();
-    _transportModeEffect = effect(() {
-      // 读取 transportGate 会一并订阅实验性开关：开关变化后立刻重建 Tab，
-      // Steam 不可用时服务器 Tab 立刻回到 EasyTier 形态。
-      final mode = _gatedTransportMode();
-      if (!mounted || mode == _navTransportMode) return;
-      final wasSteam = _navTransportMode == TransportMode.steam;
-      final isSteam = mode == TransportMode.steam;
-      // 设置页在两种模式下都存在：切到 Steam 时索引前移，切回来时复位。
-      if (wasSteam && !isSteam && _selectedIndex == _bookmarksSlotIndex) {
-        _selectedIndex = _settingsSlotIndex;
-      } else if (!wasSteam && isSteam && _selectedIndex == _settingsSlotIndex) {
-        _selectedIndex = _bookmarksSlotIndex;
-      }
-      _navTransportMode = mode;
-      setState(_buildNavigationItems);
-    });
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
@@ -148,15 +120,6 @@ class _ShellState extends State<Shell> with WindowListener, TrayListener {
         await showEditProfileDialog(context, onboarding: true);
         if (!mounted) return;
       }
-      // 历史配置里的联机模式在当前环境不可用时，说明一次回落原因。
-      final settingsState = getIt<SettingsState>();
-      final fallbackNotice = settingsState.transportFallbackNotice.value;
-      if (fallbackNotice != null) {
-        settingsState.transportFallbackNotice.value = null;
-        showAppToast(context, fallbackNotice);
-      }
-      // Steam 模式：提前初始化 SteamAPI / SDR，把数秒的初始化移出「创建房间」点击。
-      unawaited(getIt<ConnectionService>().prewarmSteamTransport());
       // 自动进入设定好的收藏房间：先于更新检查发起，避免被网络检查拖住。
       unawaited(_autoEnterSelectedRoomIfNeeded());
       // 静默检查更新（业务时序统一封装在 UpdateService 内）
@@ -173,10 +136,9 @@ class _ShellState extends State<Shell> with WindowListener, TrayListener {
     _setupDesktopCloseBehavior();
   }
 
-  /// 启动后自动进入设定好的收藏房间（仅 EasyTier：Steam 房间是大厅，没有收藏）。
+  /// 启动后自动进入设定好的收藏房间。
   Future<void> _autoEnterSelectedRoomIfNeeded() async {
     if (!mounted) return;
-    if (_navTransportMode == TransportMode.steam) return;
     final settingsState = getIt<SettingsState>();
     if (!settingsState.autoEnterRoom.value) return;
 
@@ -228,7 +190,6 @@ class _ShellState extends State<Shell> with WindowListener, TrayListener {
   @override
   void dispose() {
     _shellNavEffect?.call();
-    _transportModeEffect?.call();
     for (final controller in _tabScrollControllers) {
       controller.dispose();
     }
@@ -381,22 +342,10 @@ class _ShellState extends State<Shell> with WindowListener, TrayListener {
     }
   }
 
-  /// 当前环境实际生效的联机模式（统一判定入口在 [TransportGate]）。
-  ///
-  /// 历史配置或异常状态下读到的 Steam 若已不可用，这里直接回落 EasyTier，
-  /// 后续 UI 不需要各自再判断平台与开关。
-  TransportMode _gatedTransportMode() {
-    final state = getIt<SettingsState>();
-    return state.transportGate.fallback(state.transportMode.value);
-  }
-
   /// 依据联机模式重建一级 Tab。
   ///
-  /// Steam 没有 EasyTier 服务器概念，服务器 Tab 直接换成对应驱动的
-  /// 运行时与房间信息页，避免同一条信息在设置页和服务器页重复展示。
+  /// 网络固定走 EasyTier：服务器 Tab 为 [ServersMainPage]。
   void _buildNavigationItems() {
-    final mode = _navTransportMode;
-    final tunnel = mode.isTunnelTransport;
     _navigationItems = [
       NavigationItem(
         icon: Icons.sports_esports_outlined,
@@ -408,37 +357,23 @@ class _ShellState extends State<Shell> with WindowListener, TrayListener {
         ),
       ),
       NavigationItem(
-        icon: tunnel
-            ? (mode == TransportMode.steam
-                  ? Icons.cloud_outlined
-                  : Icons.hub_outlined)
-            : Icons.dns_outlined,
-        activeIcon: tunnel
-            ? (mode == TransportMode.steam ? Icons.cloud : Icons.hub)
-            : Icons.dns,
-        label: tunnel ? mode.menuLabel : '服务器',
-        page: tunnel
-            ? TransportInfoPage(
-                key: PageStorageKey('transport_${mode.storageValue}'),
-                mode: mode,
-                scrollController: _tabScrollControllers[1],
-              )
-            : ServersMainPage(
-                key: const PageStorageKey('servers'),
-                scrollController: _tabScrollControllers[1],
-              ),
-      ),
-      // 收藏存的是「短码 + 服务器」，Steam 房间是大厅、随时消失，没有可收藏对象。
-      if (_showBookmarks)
-        NavigationItem(
-          icon: Icons.bookmark_border_rounded,
-          activeIcon: Icons.bookmark_rounded,
-          label: '收藏',
-          page: BookmarksPage(
-            key: const PageStorageKey('bookmarks'),
-            scrollController: _tabScrollControllers[_bookmarksSlotIndex],
-          ),
+        icon: Icons.dns_outlined,
+        activeIcon: Icons.dns,
+        label: '服务器',
+        page: ServersMainPage(
+          key: const PageStorageKey('servers'),
+          scrollController: _tabScrollControllers[1],
         ),
+      ),
+      NavigationItem(
+        icon: Icons.bookmark_border_rounded,
+        activeIcon: Icons.bookmark_rounded,
+        label: '收藏',
+        page: BookmarksPage(
+          key: const PageStorageKey('bookmarks'),
+          scrollController: _tabScrollControllers[_bookmarksSlotIndex],
+        ),
+      ),
       NavigationItem(
         icon: Icons.settings_outlined,
         activeIcon: Icons.settings,
@@ -533,10 +468,6 @@ class _ShellState extends State<Shell> with WindowListener, TrayListener {
       ];
     }
     if (_selectedIndex == _serversTabIndex) {
-      // Steam 模式下该 Tab 展示驱动信息，没有服务器可刷新或添加。
-      if (_navTransportMode.isTunnelTransport) {
-        return const [];
-      }
       final servers = getIt<ServerState>().servers.value;
       // 空态已有「添加服务器」CTA，不重复提供入口。
       if (servers.isEmpty) return const [];

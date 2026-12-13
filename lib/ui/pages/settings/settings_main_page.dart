@@ -5,7 +5,6 @@ import 'package:astral_game/config/network_constants.dart';
 import 'package:astral_game/config/theme.dart';
 import 'package:astral_game/di.dart';
 import 'package:astral_game/data/models/bookmark.dart';
-import 'package:astral_game/data/models/transport_mode.dart';
 import 'package:astral_game/data/state/room_state.dart';
 import 'package:astral_game/data/state/settings_state.dart';
 import 'package:astral_game/data/state/update_state.dart';
@@ -22,9 +21,7 @@ import 'package:astral_game/ui/widgets/fade_in_section.dart';
 import 'package:astral_game/ui/widgets/linux_capability_prompt.dart';
 import 'package:astral_game/ui/widgets/page_header.dart';
 import 'package:astral_game/ui/navigation/astral_page_route.dart';
-import 'package:astral_game/ui/widgets/steam_settings_section.dart';
 import 'package:astral_game/ui/widgets/theme_picker_sheet.dart';
-import 'package:astral_game/data/services/connection_service.dart';
 import 'package:astral_game/data/services/firewall_service.dart';
 import 'package:astral_game/data/services/floating_overlay_service.dart';
 import 'package:astral_game/data/services/linux_capability_service.dart';
@@ -188,19 +185,6 @@ class _SettingsMainPageState extends State<SettingsMainPage>
                   );
                 }),
               ),
-              // Steam 模式：账号 / SDR 中继 / 房间成员与诊断入口都收在这个分区。
-              Watch((context) {
-                final mode = settingsState.transportGate.fallback(
-                  settingsState.transportMode.value,
-                );
-                if (mode != TransportMode.steam) {
-                  return const SizedBox.shrink();
-                }
-                return const Padding(
-                  padding: EdgeInsets.only(top: AppDimensions.sectionGap),
-                  child: FadeInSection(child: SteamSettingsSection()),
-                );
-              }),
               const SizedBox(height: AppDimensions.sectionGap),
               FadeInSection(
                 child: Watch((context) {
@@ -239,12 +223,6 @@ class _SettingsMainPageState extends State<SettingsMainPage>
               FadeInSection(
                 order: 1,
                 child: Watch((context) {
-                  // 自动进入房间依赖「收藏」里的短码 + 服务器，Steam 模式整组不出现。
-                  final steamMode =
-                      settingsState.transportGate.fallback(
-                        settingsState.transportMode.value,
-                      ) ==
-                      TransportMode.steam;
                   return AstralSettingsFormCard(
                     title: '应用',
                     rows: [
@@ -259,22 +237,20 @@ class _SettingsMainPageState extends State<SettingsMainPage>
                             settingsState.saveToPersistence();
                           },
                         ),
-                      if (!steamMode) ...[
-                        _switchRow(
-                          icon: Icons.login_rounded,
-                          title: '启动后自动进入房间',
-                          subtitle: () => '从收藏中选择要进入的房间',
-                          value: () => settingsState.autoEnterRoom.value,
-                          onChanged: (v) =>
-                              _onAutoEnterRoomChanged(settingsState, v),
+                      _switchRow(
+                        icon: Icons.login_rounded,
+                        title: '启动后自动进入房间',
+                        subtitle: () => '从收藏中选择要进入的房间',
+                        value: () => settingsState.autoEnterRoom.value,
+                        onChanged: (v) =>
+                            _onAutoEnterRoomChanged(settingsState, v),
+                      ),
+                      if (settingsState.autoEnterRoom.value)
+                        (index, count) => _buildAutoEnterRoomRow(
+                          settingsState,
+                          index,
+                          count,
                         ),
-                        if (settingsState.autoEnterRoom.value)
-                          (index, count) => _buildAutoEnterRoomRow(
-                            settingsState,
-                            index,
-                            count,
-                          ),
-                      ],
                       _switchRow(
                         icon: Icons.system_update_outlined,
                         title: '自动检查更新',
@@ -288,19 +264,6 @@ class _SettingsMainPageState extends State<SettingsMainPage>
                         value: () => updateState.beta.value,
                         onChanged: updateState.setBeta,
                       ),
-                      // Steam 组网只在 Windows 存在，非 Windows 连开关入口都不给。
-                      if (settingsState.transportGate.canToggleExperimentalSteam)
-                        _switchRow(
-                          icon: Icons.biotech_outlined,
-                          title: '实验性功能',
-                          subtitle: () =>
-                              '开启后可在「网络」中选用 Steam 组网；关闭后仅保留 EasyTier',
-                          value: () => settingsState.experimentalSteam.value,
-                          onChanged: (v) => _onExperimentalSteamChanged(
-                            settingsState,
-                            v,
-                          ),
-                        ),
                       if (_isAndroid)
                         _switchRow(
                           icon: Icons.picture_in_picture_alt_outlined,
@@ -419,55 +382,6 @@ class _SettingsMainPageState extends State<SettingsMainPage>
     await overlay.show();
   }
 
-  /// 切换联机模式（EasyTier / Steam）。
-  ///
-  /// 只影响下一次建房/进房：进行中的房间保持不变（连接中下拉本身已禁用）。
-  Future<void> _onTransportModeChanged(
-    SettingsState settingsState,
-    TransportMode mode,
-  ) async {
-    if (settingsState.transportMode.value == mode) return;
-    if (!settingsState.transportGate.isAvailable(mode)) return;
-    settingsState.transportMode.value = mode;
-    await settingsState.saveToPersistence();
-    // 切到 Steam 后立刻开始初始化，用户回到首页建房时不用再等 SteamAPI/SDR。
-    unawaited(getIt<ConnectionService>().prewarmSteamTransport());
-    if (!mounted) return;
-    showAppToast(context, switch (mode) {
-      TransportMode.easytier => '已切换到 EasyTier 组网：下次建房生效',
-      TransportMode.steam => '已切换到 Steam 组网：建房/进房改走 Steam 虚拟局域网，下次建房生效',
-    });
-  }
-
-  /// 切换「实验性功能」开关（目前只控制 Steam 组网）。
-  ///
-  /// 关闭时如果正处在 Steam 房间，直接拦下而不是顺手退出房间：此刻房间、
-  /// Peer RPC、节点轮询都还绑在 Steam 上，先关开关会让这些链路失去模式依据，
-  /// 退出流程也可能读到已失效的传输模式。让用户先正常退出最安全。
-  Future<void> _onExperimentalSteamChanged(
-    SettingsState settingsState,
-    bool enabled,
-  ) async {
-    if (enabled) {
-      settingsState.experimentalSteam.value = true;
-      await settingsState.saveToPersistence();
-      return;
-    }
-    final session = getIt<RoomState>().session.value;
-    if (session?.isSteamTransport == true) {
-      if (!mounted) return;
-      showAppToast(context, '当前正在 Steam 房间中，请先退出房间再关闭实验性功能');
-      return;
-    }
-    settingsState.experimentalSteam.value = false;
-    if (settingsState.transportMode.value == TransportMode.steam) {
-      settingsState.transportMode.value = TransportMode.easytier;
-    }
-    await settingsState.saveToPersistence();
-    if (!mounted) return;
-    showAppToast(context, '已关闭实验性功能，联机模式回落为 EasyTier');
-  }
-
   Widget _buildNetworkSection(SettingsState settingsState) {
     return Watch((context) {
       final roomState = getIt<RoomState>();
@@ -475,47 +389,11 @@ class _SettingsMainPageState extends State<SettingsMainPage>
       final virtualIp = settingsState.virtualIp.value;
       final virtualIpv6 = settingsState.virtualIpv6.value;
       final canEditNetwork = !roomState.isConnected.value;
-      // Steam 组网的虚拟 IP 由房主统一分配，EasyTier 的 DHCP / P2P 设置不适用。
-      // 可用性统一由 transportGate 判定：平台不支持或实验性开关关闭时，
-      // Steam 不会出现在选择器里，历史配置也会在这里被回落。
-      final gate = settingsState.transportGate;
-      final availableModes = gate.availableModes;
-      final transportMode = gate.fallback(settingsState.transportMode.value);
-      final tunnelMode = transportMode.isTunnelTransport;
       String changeableHint(String text) =>
           canEditNetwork ? '$text，更改后需重启房间生效' : '$text，更改后需重启房间生效；连接中不可修改';
       return AstralSettingsFormCard(
         title: '网络',
         rows: [
-          // 只有一个可选模式时不展示选择器：避免留下「选不动的死选项」。
-          if (availableModes.length > 1)
-            (index, count) => AstralGroupedTile(
-              icon: Icons.cloud_queue_rounded,
-              label: '联机模式（网络驱动）',
-              subtitle: transportMode.description,
-              index: index,
-              count: count,
-              trailing: DropdownButtonHideUnderline(
-                child: DropdownButton<TransportMode>(
-                  value: transportMode,
-                  isDense: true,
-                  borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
-                  items: [
-                    for (final mode in availableModes)
-                      DropdownMenuItem<TransportMode>(
-                        value: mode,
-                        child: Text(mode.menuLabel),
-                      ),
-                  ],
-                  onChanged: canEditNetwork
-                      ? (mode) {
-                          if (mode == null) return;
-                          _onTransportModeChanged(settingsState, mode);
-                        }
-                      : null,
-                ),
-              ),
-            ),
           if (RuntimePlatform.isWindows)
             (index, count) => Watch((context) {
               final firewall = getIt<FirewallService>();
@@ -534,19 +412,17 @@ class _SettingsMainPageState extends State<SettingsMainPage>
                 trailing: Switch.adaptive(value: disabled, onChanged: toggle),
               );
             }),
-          if (!tunnelMode) ...[
-            _switchRow(
-              icon: Icons.hub_outlined,
-              title: '禁用 P2P',
-              subtitle: () => changeableHint('仅通过中继通信'),
-              value: () => settingsState.disableP2p.value,
-              enabled: () => canEditNetwork,
-              onChanged: (v) {
-                settingsState.disableP2p.value = v;
-                settingsState.saveToPersistence();
-              },
-            ),
-          ],
+          _switchRow(
+            icon: Icons.hub_outlined,
+            title: '禁用 P2P',
+            subtitle: () => changeableHint('仅通过中继通信'),
+            value: () => settingsState.disableP2p.value,
+            enabled: () => canEditNetwork,
+            onChanged: (v) {
+              settingsState.disableP2p.value = v;
+              settingsState.saveToPersistence();
+            },
+          ),
           (index, count) => AstralGroupedTile(
             icon: Icons.speed_outlined,
             label: '网络测速',
@@ -582,45 +458,43 @@ class _SettingsMainPageState extends State<SettingsMainPage>
                 ),
               );
             }),
-          if (!tunnelMode) ...[
-            _switchRow(
-              icon: Icons.settings_ethernet_outlined,
-              title: '自动分配虚拟IP',
-              subtitle: () => changeableHint('关闭后可手动设置虚拟 IP'),
-              value: () => settingsState.isDhcp.value,
-              enabled: () => canEditNetwork,
-              onChanged: (value) {
-                settingsState.isDhcp.value = value;
-                settingsState.isDhcpv6.value = value;
-                settingsState.saveToPersistence();
-              },
+          _switchRow(
+            icon: Icons.settings_ethernet_outlined,
+            title: '自动分配虚拟IP',
+            subtitle: () => changeableHint('关闭后可手动设置虚拟 IP'),
+            value: () => settingsState.isDhcp.value,
+            enabled: () => canEditNetwork,
+            onChanged: (value) {
+              settingsState.isDhcp.value = value;
+              settingsState.isDhcpv6.value = value;
+              settingsState.saveToPersistence();
+            },
+          ),
+          if (!isDhcp) ...[
+            (index, count) => AstralGroupedTile(
+              icon: Icons.lan_outlined,
+              label: '虚拟IPv4地址',
+              subtitle: virtualIp.isEmpty ? '未设置，点击填写' : virtualIp,
+              index: index,
+              count: count,
+              onTap: () => _editVirtualIp(settingsState),
+              trailing: FilledButton.tonal(
+                onPressed: () => _editVirtualIp(settingsState),
+                child: const Text('编辑'),
+              ),
             ),
-            if (!isDhcp) ...[
-              (index, count) => AstralGroupedTile(
-                icon: Icons.lan_outlined,
-                label: '虚拟IPv4地址',
-                subtitle: virtualIp.isEmpty ? '未设置，点击填写' : virtualIp,
-                index: index,
-                count: count,
-                onTap: () => _editVirtualIp(settingsState),
-                trailing: FilledButton.tonal(
-                  onPressed: () => _editVirtualIp(settingsState),
-                  child: const Text('编辑'),
-                ),
+            (index, count) => AstralGroupedTile(
+              icon: Icons.public_outlined,
+              label: '虚拟IPv6地址',
+              subtitle: virtualIpv6.isEmpty ? '未设置，点击填写' : virtualIpv6,
+              index: index,
+              count: count,
+              onTap: () => _editVirtualIpv6(settingsState),
+              trailing: FilledButton.tonal(
+                onPressed: () => _editVirtualIpv6(settingsState),
+                child: const Text('编辑'),
               ),
-              (index, count) => AstralGroupedTile(
-                icon: Icons.public_outlined,
-                label: '虚拟IPv6地址',
-                subtitle: virtualIpv6.isEmpty ? '未设置，点击填写' : virtualIpv6,
-                index: index,
-                count: count,
-                onTap: () => _editVirtualIpv6(settingsState),
-                trailing: FilledButton.tonal(
-                  onPressed: () => _editVirtualIpv6(settingsState),
-                  child: const Text('编辑'),
-                ),
-              ),
-            ],
+            ),
           ],
           if (_isAndroid)
             (index, count) => AstralGroupedTile(
@@ -661,7 +535,6 @@ class _SettingsMainPageState extends State<SettingsMainPage>
       );
     });
   }
-
   /// Windows 专属：开机启动与 UAC。注册表为唯一真实状态。
   Widget _buildWindowsSection(SettingsState settingsState) {
     return Watch((context) {

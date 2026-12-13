@@ -31,9 +31,9 @@ class DashboardNarrowLayout extends StatelessWidget {
     return Watch((context) {
       final session = roomState.session.value;
       final showRoom = session != null;
-      // 传输可用（TUN/VPN/SDR 就绪）才算已连接；实例存在与否不再是 UI 口径。
+      // 传输可用（TUN/VPN 就绪）才算已连接；实例存在与否不再是 UI 口径。
       final isConnected = roomState.isConnected.value;
-      // 已有会话且仍在建联（含 Steam 启动期）。
+      // 已有会话且仍在建联。
       final isLinking = getIt<ConnectionService>().isLinking.value;
 
       final username = nodeManagement.currentUsername.value.trim();
