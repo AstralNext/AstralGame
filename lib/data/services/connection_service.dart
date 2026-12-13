@@ -457,6 +457,10 @@ class ConnectionService {
     await disconnect();
   }
 
+  /// 建立传输（建实例 → 等网卡/VPN/服务器 → 标记 connected）。
+  ///
+  /// 按阶段拆成私有方法，本方法只保留编排与统一的失败回滚。返回 false 表示
+  /// 连接被取消或实例起不来；抛出 [ConnectionFailureException] 表示有明确原因。
   Future<bool> _connect({
     required String networkName,
     required String secret,
@@ -471,194 +475,35 @@ class ConnectionService {
     }
     _connectInFlight = true;
     final connectStartedAt = DateTime.now();
-    // 健康检查的后台撤销标记：TUN/VPN 失败提前抛出时，让并行的服务器连通检查立刻退出。
-    var checksAborted = false;
     String? createdInstanceId;
     try {
-      if (_nodeManagement.isRunning) {
-        // 拆旧实例但保留本次新尝试的 linking 阶段，避免界面闪回空闲页。
-        await disconnect(
-          clearSession: false,
-          abortLink: false,
-          preservePhase: true,
-        );
-      }
-      if (RuntimePlatform.isAndroid) {
-        _vpnManager.startListening();
-        if (!await _vpnManager.ensurePermission()) {
-          appLogger.w('[ConnectionService] Android VPN 权限未授予');
-          return false;
-        }
-        if (!_isLinkActive(epoch)) return false;
-      }
+      await _releasePreviousInstance();
+      if (!await _ensurePlatformPermission(epoch)) return false;
 
-      final fromGame = gameId != null && gameId.isNotEmpty
-          ? await _gameRules.wantsUdpBroadcastRelay(gameId)
-          : false;
-      if (!_isLinkActive(epoch)) return false;
-      final udpRelay = fromGame;
-      final protocol = gameId != null && gameId.isNotEmpty
-          ? await _gameRules.networkProtocol(gameId)
-          : GameAssistNetworkProtocol.udp;
-      if (!_isLinkActive(epoch)) return false;
+      final plan = await _resolveNetworkPlan(gameId: gameId, epoch: epoch);
+      if (plan == null) return false;
 
-      // LAN NAT：把房主虚拟 IP 映射成玩家物理网段里的假地址（仅 Android）。
-      var natRule =
-          RuntimePlatform.isAndroid && gameId != null && gameId.isNotEmpty
-          ? _gameRules.lanNatRule(gameId)
-          : null;
-      // 启动时自动重连可能早于规则加载，补等一次本地规则（不等远程）。
-      if (natRule == null &&
-          RuntimePlatform.isAndroid &&
-          gameId != null &&
-          gameId.isNotEmpty) {
-        await _gameRules.ensureLocalLoaded();
-        natRule = _gameRules.lanNatRule(gameId);
-      }
-      String? lanNatFakeIp;
-      _lanNatLog(
-        'connect gameId=$gameId android=${RuntimePlatform.isAndroid} '
-        'rule=${natRule?.ports}',
-      );
-      if (natRule != null) {
-        lanNatFakeIp = await _pickLanNatFakeIp();
-        _lanNatLog('fake=$lanNatFakeIp');
-      }
-      if (!_isLinkActive(epoch)) return false;
-
-      final configToml = _p2pConfig.buildTomlConfig(
-        networkName,
-        secret,
+      createdInstanceId = await _launchInstance(
+        networkName: networkName,
+        secret: secret,
         peersOverride: peersOverride,
-        enableUdpBroadcastRelay: udpRelay,
-        protocol: protocol,
-        isDhcp: _appSettings.getIsDhcp(),
-        isDhcpv6: _appSettings.getIsDhcpv6(),
-        virtualIp: _appSettings.getVirtualIp(),
-        virtualIpv6: _appSettings.getVirtualIpv6(),
+        purpose: purpose,
+        plan: plan,
+        epoch: epoch,
       );
-      appLogger.i(
-        '[ConnectionService] $purpose 启动实例 network=$networkName '
-        'shared_secret=true\n'
-        '----- TOML begin -----\n'
-        '$configToml'
-        '----- TOML end -----',
-      );
-      createdInstanceId = await createInstance(
-        configToml: configToml,
-        watchEvent: true,
-      );
-      if (!_isLinkActive(epoch)) {
-        await closeInstance(instanceId: createdInstanceId);
-        createdInstanceId = null;
-        return false;
-      }
-      appLogger.i('[ConnectionService] 实例已创建 id=$createdInstanceId');
-      final isRunning = await _waitUntilRunning(
+      if (createdInstanceId == null) return false;
+
+      final ready = await _awaitTransportReady(
         createdInstanceId,
-        isAborted: () => !_isLinkActive(epoch),
+        epoch: epoch,
+        peersOverride: peersOverride,
+        plan: plan,
       );
-      if (!_isLinkActive(epoch)) {
-        await closeInstance(instanceId: createdInstanceId);
+      if (!ready) {
         createdInstanceId = null;
         return false;
       }
-      if (!isRunning) {
-        appLogger.e('[ConnectionService] 实例启动异常 id=$createdInstanceId');
-        await closeInstance(instanceId: createdInstanceId);
-        createdInstanceId = null;
-        // 桌面端启动失败绝大多数是虚拟网卡没建起来（权限 / 驱动）。
-        if (RuntimePlatform.isDesktop) {
-          throw const ConnectionFailureException(_desktopTunFailureMessage);
-        }
-        return false;
-      }
 
-      await _bindPeerRpc(createdInstanceId);
-      if (!_isLinkActive(epoch)) {
-        await _unbindPeerRpc();
-        await closeInstance(instanceId: createdInstanceId);
-        createdInstanceId = null;
-        return false;
-      }
-      _nodeManagement.setRunning(createdInstanceId);
-
-      // 全平台：实例起来了但连不上任何服务器时，房间等于没有网络。
-      // 只在真的配置了服务器时检查，避免把「无服务器」误判成连接失败。
-      // 该检查与虚拟网卡 / Android VPN 就绪互不依赖，两件事并行等，
-      // 否则会把「建网卡」和「连服务器」两段耗时直接相加。
-      final peers = _p2pConfig.resolvePeers(peersOverride: peersOverride);
-      final serverLinkCheck = peers.isEmpty
-          ? null
-          : _waitServerLink(
-              createdInstanceId,
-              isAborted: () => checksAborted || !_isLinkActive(epoch),
-            );
-
-      // 桌面端：实例「运行」不等于虚拟网卡可用，这里额外等一个明确的就绪信号，
-      // 超时即判定 TUN 创建失败（常见于缺少管理员权限 / CAP_NET_ADMIN）。
-      if (RuntimePlatform.isDesktop) {
-        final tun = await _waitDesktopTun(
-          createdInstanceId,
-          isAborted: () => !_isLinkActive(epoch),
-        );
-        if (!_isLinkActive(epoch)) {
-          checksAborted = true;
-          await closeInstance(instanceId: createdInstanceId);
-          createdInstanceId = null;
-          return false;
-        }
-        if (!tun.ready) {
-          throw ConnectionFailureException(
-            tun.reason ?? _desktopTunFailureMessage,
-          );
-        }
-      }
-
-      if (RuntimePlatform.isAndroid) {
-        final vpnOk = await _startAndroidVpnWhenIpReady(
-          createdInstanceId,
-          extraRoutes: lanNatFakeIp == null ? const [] : ['$lanNatFakeIp/32'],
-        );
-        if (!_isLinkActive(epoch)) {
-          checksAborted = true;
-          await disconnect(clearSession: false, abortLink: false);
-          createdInstanceId = null;
-          return false;
-        }
-        if (!vpnOk) {
-          checksAborted = true;
-          appLogger.e('[ConnectionService] Android VPN 启动失败，回滚连接');
-          await disconnect(forceEndNotice: '虚拟网络（VPN）启动失败，请检查权限后重试');
-          createdInstanceId = null;
-          return false;
-        }
-        if (lanNatFakeIp != null && natRule != null) {
-          try {
-            await setLanNat(
-              instanceId: createdInstanceId,
-              fakeIp: lanNatFakeIp,
-              ports: natRule.ports,
-            );
-            _lanNatLog('attached to $createdInstanceId');
-          } catch (e) {
-            _lanNatLog('attach failed: $e');
-          }
-        }
-      }
-
-      // 全平台：服务器连通检查（与上面的 TUN / VPN 等待并行）。
-      if (serverLinkCheck != null) {
-        final serverError = await serverLinkCheck;
-        if (!_isLinkActive(epoch)) {
-          await closeInstance(instanceId: createdInstanceId);
-          createdInstanceId = null;
-          return false;
-        }
-        if (serverError != null) {
-          throw ConnectionFailureException(serverError);
-        }
-      }
       // 传输真正可用（TUN/VPN 就绪 + 服务器连通检查通过）才算 connected。
       _roomState.setConnected(true);
       _armGuestPresenceWatch();
@@ -668,7 +513,6 @@ class ConnectionService {
       );
       return true;
     } catch (e, st) {
-      checksAborted = true;
       appLogger.e('[ConnectionService] 连接失败: $e', error: e, stackTrace: st);
       await _unbindPeerRpc();
       _disarmGuestPresenceWatch();
@@ -691,6 +535,234 @@ class ConnectionService {
       return false;
     } finally {
       _connectInFlight = false;
+    }
+  }
+
+  /// 拆掉上一次的实例，但保留本次尝试的 linking 阶段，避免界面闪回空闲页。
+  Future<void> _releasePreviousInstance() async {
+    if (!_nodeManagement.isRunning) return;
+    await disconnect(
+      clearSession: false,
+      abortLink: false,
+      preservePhase: true,
+    );
+  }
+
+  /// Android 需要先拿到 VPN 授权；桌面端直接放行。
+  ///
+  /// 返回 false 表示未授权或授权过程中连接已被取消。
+  Future<bool> _ensurePlatformPermission(int epoch) async {
+    if (!RuntimePlatform.isAndroid) return true;
+    _vpnManager.startListening();
+    if (!await _vpnManager.ensurePermission()) {
+      appLogger.w('[ConnectionService] Android VPN 权限未授予');
+      return false;
+    }
+    return _isLinkActive(epoch);
+  }
+
+  /// 从游戏规则推导组网参数（UDP 广播中继、网络协议、LAN NAT）。
+  ///
+  /// 返回 null 表示规则加载期间连接已被取消。
+  Future<_NetworkPlan?> _resolveNetworkPlan({
+    String? gameId,
+    required int epoch,
+  }) async {
+    final id = (gameId == null || gameId.isEmpty) ? null : gameId;
+    final fromGame = id == null
+        ? false
+        : await _gameRules.wantsUdpBroadcastRelay(id);
+    if (!_isLinkActive(epoch)) return null;
+    final protocol = id == null
+        ? GameAssistNetworkProtocol.udp
+        : await _gameRules.networkProtocol(id);
+    if (!_isLinkActive(epoch)) return null;
+
+    // LAN NAT：把房主虚拟 IP 映射成玩家物理网段里的假地址（仅 Android）。
+    var natRule = RuntimePlatform.isAndroid && id != null
+        ? _gameRules.lanNatRule(id)
+        : null;
+    // 启动时自动重连可能早于规则加载，补等一次本地规则（不等远程）。
+    if (natRule == null && RuntimePlatform.isAndroid && id != null) {
+      await _gameRules.ensureLocalLoaded();
+      natRule = _gameRules.lanNatRule(id);
+    }
+    String? lanNatFakeIp;
+    _lanNatLog(
+      'connect gameId=$gameId android=${RuntimePlatform.isAndroid} '
+      'rule=${natRule?.ports}',
+    );
+    if (natRule != null) {
+      lanNatFakeIp = await _pickLanNatFakeIp();
+      _lanNatLog('fake=$lanNatFakeIp');
+    }
+    if (!_isLinkActive(epoch)) return null;
+
+    return (
+      udpRelay: fromGame,
+      protocol: protocol,
+      natRule: natRule,
+      lanNatFakeIp: lanNatFakeIp,
+    );
+  }
+
+  /// 建实例、等 Running、绑 PeerRpc；被取消或启动失败时自行回滚并返回 null。
+  Future<String?> _launchInstance({
+    required String networkName,
+    required String secret,
+    List<PeerEndpoint>? peersOverride,
+    required String purpose,
+    required _NetworkPlan plan,
+    required int epoch,
+  }) async {
+    final configToml = _p2pConfig.buildTomlConfig(
+      networkName,
+      secret,
+      peersOverride: peersOverride,
+      enableUdpBroadcastRelay: plan.udpRelay,
+      protocol: plan.protocol,
+      isDhcp: _appSettings.getIsDhcp(),
+      isDhcpv6: _appSettings.getIsDhcpv6(),
+      virtualIp: _appSettings.getVirtualIp(),
+      virtualIpv6: _appSettings.getVirtualIpv6(),
+    );
+    appLogger.i(
+      '[ConnectionService] $purpose 启动实例 network=$networkName '
+      'shared_secret=true\n'
+      '----- TOML begin -----\n'
+      '$configToml'
+      '----- TOML end -----',
+    );
+    final instanceId = await createInstance(
+      configToml: configToml,
+      watchEvent: true,
+    );
+    if (!_isLinkActive(epoch)) {
+      await closeInstance(instanceId: instanceId);
+      return null;
+    }
+    appLogger.i('[ConnectionService] 实例已创建 id=$instanceId');
+    final isRunning = await _waitUntilRunning(
+      instanceId,
+      isAborted: () => !_isLinkActive(epoch),
+    );
+    if (!_isLinkActive(epoch)) {
+      await closeInstance(instanceId: instanceId);
+      return null;
+    }
+    if (!isRunning) {
+      appLogger.e('[ConnectionService] 实例启动异常 id=$instanceId');
+      await closeInstance(instanceId: instanceId);
+      // 桌面端启动失败绝大多数是虚拟网卡没建起来（权限 / 驱动）。
+      if (RuntimePlatform.isDesktop) {
+        throw const ConnectionFailureException(_desktopTunFailureMessage);
+      }
+      return null;
+    }
+
+    await _bindPeerRpc(instanceId);
+    if (!_isLinkActive(epoch)) {
+      await _unbindPeerRpc();
+      await closeInstance(instanceId: instanceId);
+      return null;
+    }
+    _nodeManagement.setRunning(instanceId);
+    return instanceId;
+  }
+
+  /// 等传输就绪：桌面 TUN / Android VPN / 服务器连通检查并行进行，并绑定 LAN NAT。
+  ///
+  /// 返回 false 表示取消或 VPN 启动失败（实例已回滚）；TUN / 服务器失败会抛出
+  /// [ConnectionFailureException]，交由 `_connect` 统一回滚。
+  Future<bool> _awaitTransportReady(
+    String instanceId, {
+    required int epoch,
+    required _NetworkPlan plan,
+    List<PeerEndpoint>? peersOverride,
+  }) async {
+    // 健康检查的后台撤销标记：TUN/VPN 失败提前抛出时，让并行的服务器连通检查立刻退出。
+    var checksAborted = false;
+    try {
+      // 全平台：实例起来了但连不上任何服务器时，房间等于没有网络。
+      // 只在真的配置了服务器时检查，避免把「无服务器」误判成连接失败。
+      // 该检查与虚拟网卡 / Android VPN 就绪互不依赖，两件事并行等，
+      // 否则会把「建网卡」和「连服务器」两段耗时直接相加。
+      final resolvedPeers = _p2pConfig.resolvePeers(
+        peersOverride: peersOverride,
+      );
+      final serverLinkCheck = resolvedPeers.isEmpty
+          ? null
+          : _waitServerLink(
+              instanceId,
+              isAborted: () => checksAborted || !_isLinkActive(epoch),
+            );
+
+      // 桌面端：实例「运行」不等于虚拟网卡可用，这里额外等一个明确的就绪信号，
+      // 超时即判定 TUN 创建失败（常见于缺少管理员权限 / CAP_NET_ADMIN）。
+      if (RuntimePlatform.isDesktop) {
+        final tun = await _waitDesktopTun(
+          instanceId,
+          isAborted: () => !_isLinkActive(epoch),
+        );
+        if (!_isLinkActive(epoch)) {
+          checksAborted = true;
+          await closeInstance(instanceId: instanceId);
+          return false;
+        }
+        if (!tun.ready) {
+          throw ConnectionFailureException(
+            tun.reason ?? _desktopTunFailureMessage,
+          );
+        }
+      }
+
+      if (RuntimePlatform.isAndroid) {
+        final lanNatFakeIp = plan.lanNatFakeIp;
+        final natRule = plan.natRule;
+        final vpnOk = await _startAndroidVpnWhenIpReady(
+          instanceId,
+          extraRoutes: lanNatFakeIp == null ? const [] : ['$lanNatFakeIp/32'],
+        );
+        if (!_isLinkActive(epoch)) {
+          checksAborted = true;
+          await disconnect(clearSession: false, abortLink: false);
+          return false;
+        }
+        if (!vpnOk) {
+          checksAborted = true;
+          appLogger.e('[ConnectionService] Android VPN 启动失败，回滚连接');
+          await disconnect(forceEndNotice: '虚拟网络（VPN）启动失败，请检查权限后重试');
+          return false;
+        }
+        if (lanNatFakeIp != null && natRule != null) {
+          try {
+            await setLanNat(
+              instanceId: instanceId,
+              fakeIp: lanNatFakeIp,
+              ports: natRule.ports,
+            );
+            _lanNatLog('attached to $instanceId');
+          } catch (e) {
+            _lanNatLog('attach failed: $e');
+          }
+        }
+      }
+
+      // 全平台：服务器连通检查（与上面的 TUN / VPN 等待并行）。
+      if (serverLinkCheck != null) {
+        final serverError = await serverLinkCheck;
+        if (!_isLinkActive(epoch)) {
+          await closeInstance(instanceId: instanceId);
+          return false;
+        }
+        if (serverError != null) {
+          throw ConnectionFailureException(serverError);
+        }
+      }
+      return true;
+    } catch (_) {
+      checksAborted = true;
+      rethrow;
     }
   }
 
@@ -1073,6 +1145,14 @@ class ConnectionService {
     ).join();
   }
 }
+
+/// 一次连接尝试用到的组网参数（由游戏规则推导）。
+typedef _NetworkPlan = ({
+  bool udpRelay,
+  GameAssistNetworkProtocol protocol,
+  GameLanNatRule? natRule,
+  String? lanNatFakeIp,
+});
 
 /// 连接失败的明确原因（虚拟网卡创建失败 / 服务器连不上等）。
 ///
