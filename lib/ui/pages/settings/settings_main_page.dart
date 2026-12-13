@@ -20,7 +20,7 @@ import 'package:astral_game/ui/widgets/edit_profile_dialog.dart';
 import 'package:astral_game/ui/widgets/fade_in_section.dart';
 import 'package:astral_game/ui/widgets/linux_capability_prompt.dart';
 import 'package:astral_game/ui/widgets/page_header.dart';
-import 'package:astral_game/ui/navigation/astral_page_route.dart';
+import 'package:astral_game/ui/routing/astral_page_route.dart';
 import 'package:astral_game/ui/widgets/theme_picker_sheet.dart';
 import 'package:astral_game/data/services/firewall_service.dart';
 import 'package:astral_game/data/services/floating_overlay_service.dart';
