@@ -1,4 +1,5 @@
 import 'package:astral_game/config/app_dimensions.dart';
+import 'package:astral_game/config/app_typography.dart';
 import 'package:astral_game/config/theme.dart';
 import 'package:astral_game/data/state/bookmark_search_state.dart';
 import 'package:astral_game/di.dart';
@@ -23,7 +24,10 @@ class BookmarkSearchField extends StatelessWidget {
       onPanStart: (_) {},
       child: TextField(
         controller: state.controller,
-        style: TextStyle(color: palette.textPrimary, fontSize: 13),
+        style: TextStyle(
+          color: palette.textPrimary,
+          fontSize: AppTypography.body,
+        ),
         textAlignVertical: TextAlignVertical.center,
         decoration: InputDecoration(
           isDense: true,
@@ -62,7 +66,10 @@ class BookmarkSearchField extends StatelessWidget {
             minHeight: 18,
           ),
           hintText: '搜索收藏',
-          hintStyle: TextStyle(color: palette.textTertiary, fontSize: 13),
+          hintStyle: TextStyle(
+            color: palette.textTertiary,
+            fontSize: AppTypography.body,
+          ),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
             borderSide: BorderSide.none,
@@ -111,14 +118,14 @@ class BookmarkSearchBar extends StatelessWidget {
                   controller: state.controller,
                   autofocus: true,
                   textInputAction: TextInputAction.search,
-                  style: TextStyle(color: palette.textPrimary, fontSize: 15),
+                  style: TextStyle(color: palette.textPrimary, fontSize: AppTypography.title,),
                   decoration: InputDecoration(
                     isCollapsed: true,
                     border: InputBorder.none,
                     hintText: '搜索收藏',
                     hintStyle: TextStyle(
                       color: palette.textTertiary,
-                      fontSize: 15,
+                      fontSize: AppTypography.title,
                     ),
                   ),
                   onSubmitted: (_) => FocusScope.of(context).unfocus(),

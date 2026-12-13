@@ -1,4 +1,5 @@
 import 'package:astral_game/config/app_dimensions.dart';
+import 'package:astral_game/config/app_motion.dart';
 import 'package:flutter/material.dart';
 
 /// 保留 [IndexedStack] 式多 Tab 状态，仅在 Tab 被选中时播放进场动画。
@@ -120,7 +121,7 @@ class _ShellTabPaneState extends State<ShellTabPane>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: AppDimensions.tabTransitionMs),
+      duration: AppDimensions.motionBase,
       value: widget.active && !widget.animateIn ? 1 : 0,
     );
   }
@@ -129,9 +130,7 @@ class _ShellTabPaneState extends State<ShellTabPane>
   void didChangeDependencies() {
     super.didChangeDependencies();
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    _controller.duration = Duration(
-      milliseconds: reduceMotion ? 1 : AppDimensions.tabTransitionMs,
-    );
+    _controller.duration = AppMotion.tick(context, AppDimensions.motionBase);
     if (!_entranceHandled) {
       _entranceHandled = true;
       if (widget.active && widget.animateIn) {

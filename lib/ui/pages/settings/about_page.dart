@@ -1,4 +1,5 @@
 import 'package:astral_game/config/app_dimensions.dart';
+import 'package:astral_game/config/app_typography.dart';
 import 'package:astral_game/config/constants.dart';
 import 'package:astral_game/di.dart';
 import 'package:astral_game/utils/app_version.dart';
@@ -83,7 +84,7 @@ class AboutPage extends StatelessWidget {
                           child: Text(
                             '新版本: $latestVersion',
                             style: TextStyle(
-                              fontSize: 11,
+                              fontSize: AppTypography.caption,
                               color: colorScheme.primary,
                               fontWeight: FontWeight.w600,
                             ),

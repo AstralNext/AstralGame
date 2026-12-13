@@ -1,4 +1,5 @@
 import 'package:astral_game/config/app_dimensions.dart';
+import 'package:astral_game/config/app_motion.dart';
 import 'package:astral_game/config/theme.dart';
 import 'package:astral_game/ui/widgets/glass_capsule.dart';
 import 'package:astral_game/ui/widgets/navigation/liquid_nav.dart';
@@ -294,9 +295,7 @@ class _BottomNavState extends State<BottomNav> with TickerProviderStateMixin {
                 end: targetSlotWidth,
               ),
               // 与页面切换共用同一时基：收起/展开和页面是同一次动作。
-              duration: Duration(
-                milliseconds: reduceMotion ? 1 : AppDimensions.tabTransitionMs,
-              ),
+              duration: AppMotion.tick(context, AppDimensions.motionBase),
               curve: Curves.easeOutCubic,
               // 内容作为 child 传入：宽度动画每帧只重建几何，
               // 不重建玻璃里的按钮，避免动画期间的无谓开销和按压状态丢失。
@@ -380,7 +379,7 @@ class _ActionCapsuleContent extends StatelessWidget {
         : actions.map((action) => action.icon.codePoint).join('-');
 
     return AnimatedSwitcher(
-      duration: Duration(milliseconds: reduceMotion ? 1 : 140),
+      duration: AppMotion.tick(context, AppDimensions.motionFast),
       switchInCurve: Curves.easeOutCubic,
       switchOutCurve: Curves.easeInCubic,
       layoutBuilder: (currentChild, previousChildren) => Stack(
@@ -494,7 +493,7 @@ class _ActionIconState extends State<_ActionIcon>
     with SingleTickerProviderStateMixin {
   late final AnimationController _spin = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 1100),
+    duration: AppDimensions.shimmerPeriod,
   );
 
   @override
@@ -574,9 +573,7 @@ class _NavItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.astralPalette;
     // 减少动态效果时状态点直接切换，不做缩放/淡入。
-    final dotDuration = MediaQuery.disableAnimationsOf(context)
-        ? Duration.zero
-        : const Duration(milliseconds: 200);
+    final dotDuration = AppMotion.of(context, AppDimensions.motionBase);
     final iconColor = Color.lerp(
       palette.textTertiary,
       palette.accent,
@@ -689,7 +686,7 @@ class _NavItem extends StatelessWidget {
         highlightColor: Colors.transparent,
         child: AnimatedScale(
           scale: pressed ? 1.10 : 1.0,
-          duration: const Duration(milliseconds: AppDimensions.navPressMs),
+          duration: AppDimensions.motionFast,
           curve: Curves.easeOutBack,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,

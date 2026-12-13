@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 import 'package:astral_game/config/app_dimensions.dart';
+import 'package:astral_game/config/app_typography.dart';
 
 import 'package:astral_game/config/theme.dart';
 import 'package:astral_game/data/services/app_settings_service.dart';
@@ -246,7 +247,7 @@ class _ProfileDialogState extends State<_ProfileDialog> {
                         ),
                       ),
                       textStyle: const TextStyle(
-                        fontSize: 16,
+                        fontSize: AppTypography.heading,
                         fontWeight: FontWeight.w600,
                       ),
                     ),

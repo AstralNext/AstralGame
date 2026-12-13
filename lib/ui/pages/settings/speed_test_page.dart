@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:astral_game/data/models/speed_test_node.dart';
 import 'package:astral_game/data/services/isp_info_service.dart';
 import 'package:astral_game/config/app_dimensions.dart';
+import 'package:astral_game/config/app_typography.dart';
 import 'package:astral_game/data/services/speed_test_service.dart';
 import 'package:astral_game/data/state/speed_test_state.dart';
 import 'package:astral_game/di.dart';
@@ -551,7 +552,7 @@ class _PhaseSteps extends StatelessWidget {
     }
 
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 260),
+      duration: AppDimensions.motionPage,
       curve: Curves.easeOutCubic,
       padding: const EdgeInsets.fromLTRB(
         AppDimensions.space12,
@@ -619,7 +620,7 @@ class _BigMetric extends StatelessWidget {
     return Row(
       children: [
         AnimatedContainer(
-          duration: const Duration(milliseconds: 260),
+          duration: AppDimensions.motionPage,
           curve: Curves.easeOutCubic,
           width: 40,
           height: 40,
@@ -906,9 +907,12 @@ class _ChartCard extends StatelessWidget {
         labelStyle:
             theme.textTheme.labelSmall?.copyWith(
               color: scheme.onSurfaceVariant,
-              fontSize: 10.5,
+              fontSize: AppTypography.micro,
             ) ??
-            TextStyle(color: scheme.onSurfaceVariant, fontSize: 10.5),
+            TextStyle(
+              color: scheme.onSurfaceVariant,
+              fontSize: AppTypography.micro,
+            ),
       );
 
       return AstralCard(

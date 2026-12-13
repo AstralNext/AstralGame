@@ -148,7 +148,7 @@ class _OpenGameTile extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
     final relaying = relay?.isActive == true;
-    const liveColor = Color(0xFF22C55E);
+    final liveColor = palette.online;
 
     return Material(
       color: Colors.transparent,

@@ -10,6 +10,8 @@ import 'package:astral_game/ui/widgets/room_open_games_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:signals/signals_flutter.dart';
 
+import 'dashboard_room_view.dart';
+
 class DashboardWideLayout extends StatelessWidget {
   const DashboardWideLayout({
     super.key,
@@ -25,11 +27,13 @@ class DashboardWideLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Watch((context) {
-      final session = roomState.session.value;
-      final showRoom = session != null;
+      final view = DashboardRoomView(
+        roomState: roomState,
+        connection: getIt<ConnectionService>(),
+      );
 
       final Widget content;
-      if (!showRoom) {
+      if (!view.showRoom) {
         content = Padding(
           // 左侧不再额外留白：主体直接贴到页面内边距，靠近侧栏胶囊。
           padding: const EdgeInsets.fromLTRB(0, 0, AppDimensions.space4, 0),
@@ -114,26 +118,25 @@ class _RoomPane extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Watch((context) {
-      // 传输可用（TUN/VPN/SDR 就绪）才算已连接；实例存在与否不再是 UI 口径。
-      final isConnected = roomState.isConnected.value;
-      // 已有会话且仍在建联（含 Steam 启动期）。
-      final isLinking = getIt<ConnectionService>().isLinking.value;
-      final session = roomState.session.value;
+      final view = DashboardRoomView(
+        roomState: roomState,
+        connection: getIt<ConnectionService>(),
+      );
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           DashboardHomePanel(
             isConnected: true,
-            isLinking: isLinking,
+            isLinking: view.isLinking,
             roomDisplayName: roomState.activeRoomDisplayLabel,
-            roomGameId: session?.gameId,
+            roomGameId: view.session?.gameId,
             roomShortCode: roomState.activeShareCode,
             callbacks: callbacks,
           ),
           const SizedBox(height: AppDimensions.sectionGap),
           Expanded(
-            child: isConnected
-                ? RoomOpenGamesPanel(gameId: session?.gameId)
+            child: view.isConnected
+                ? RoomOpenGamesPanel(gameId: view.session?.gameId)
                 : const SizedBox.shrink(),
           ),
         ],

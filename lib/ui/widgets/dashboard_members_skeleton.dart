@@ -22,7 +22,7 @@ class _DashboardMembersSkeletonState extends State<DashboardMembersSkeleton>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1100),
+      duration: AppDimensions.shimmerPeriod,
     )..repeat(reverse: true);
   }
 

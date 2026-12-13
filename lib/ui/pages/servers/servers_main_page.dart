@@ -1,19 +1,22 @@
 import 'dart:async';
 
 import 'package:astral_game/config/app_dimensions.dart';
+import 'package:astral_game/config/app_typography.dart';
 import 'package:astral_game/config/theme.dart';
+import 'package:astral_game/data/models/server_mod.dart';
+import 'package:astral_game/data/services/server_import_export_service.dart';
+import 'package:astral_game/data/state/server_state.dart';
+import 'package:astral_game/di.dart';
 import 'package:astral_game/ui/widgets/app_toast.dart';
 import 'package:astral_game/ui/widgets/astral_card.dart';
 import 'package:astral_game/ui/widgets/empty_state.dart';
 import 'package:astral_game/ui/widgets/glass_icon_button.dart';
 import 'package:astral_game/ui/widgets/grouped_tile_shape.dart';
 import 'package:astral_game/ui/widgets/page_header.dart';
+import 'package:astral_game/utils/error_text.dart';
+import 'package:astral_game/utils/runtime_platform.dart';
 import 'package:flutter/material.dart';
 import 'package:signals/signals_flutter.dart';
-import 'package:astral_game/di.dart';
-import 'package:astral_game/data/state/server_state.dart';
-import 'package:astral_game/data/models/server_mod.dart';
-import 'package:astral_game/utils/runtime_platform.dart';
 
 import 'server_dialog.dart';
 import 'blocked_servers.dart';
@@ -37,6 +40,139 @@ Future<void> probeAllServers(BuildContext context) async {
       '$nonEtCount 个服务器不是 EasyTier 服务器',
       duration: const Duration(seconds: 3),
     );
+  }
+}
+
+/// 弹出「导入 / 导出」底部菜单（桌面页头按钮与手机悬浮底栏共用）。
+Future<void> showServerImportExportMenu(BuildContext context) async {
+  final serverState = getIt<ServerState>();
+  final action = await showModalBottomSheet<String>(
+    context: context,
+    showDragHandle: true,
+    builder: (sheetContext) {
+      return SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.upload_file_rounded),
+              title: const Text('导出服务器列表'),
+              subtitle: Text('当前 ${serverState.servers.value.length} 台服务器'),
+              onTap: () => Navigator.of(sheetContext).pop('export'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.download_for_offline_rounded),
+              title: const Text('导入服务器列表'),
+              subtitle: const Text('从 JSON 文件批量导入'),
+              onTap: () => Navigator.of(sheetContext).pop('import'),
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      );
+    },
+  );
+  if (!context.mounted || action == null) return;
+  final service = ServerImportExportService();
+  if (action == 'export') {
+    try {
+      final path = await service.exportServers(serverState.servers.value);
+      if (!context.mounted || path == null) return;
+      showAppToast(context, '已导出到 $path');
+    } catch (e) {
+      if (!context.mounted) return;
+      showAppToast(context, '导出失败：${errorText(e)}');
+    }
+  } else if (action == 'import') {
+    await _importServersFlow(context, service, serverState);
+  }
+}
+
+Future<void> _importServersFlow(
+  BuildContext context,
+  ServerImportExportService service,
+  ServerState serverState,
+) async {
+  try {
+    final imported = await service.pickAndParseServers();
+    if (imported == null) return; // 用户取消
+    if (!context.mounted) return;
+
+    // 询问覆盖还是合并
+    final mode = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text('导入 ${imported.length} 台服务器'),
+        content: Text(
+          serverState.servers.value.isEmpty
+              ? '当前列表为空，将直接填入 ${imported.length} 台服务器。'
+              : '当前已有 ${serverState.servers.value.length} 台服务器。\n\n'
+                  '覆盖：清空现有列表，使用导入内容\n'
+                  '合并：按地址去重追加，已存在的跳过',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop('cancel'),
+            child: const Text('取消'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop('merge'),
+            child: const Text('合并'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop('replace'),
+            child: const Text('覆盖'),
+          ),
+        ],
+      ),
+    );
+    if (mode == null || mode == 'cancel' || !context.mounted) return;
+
+    final existingUrls = {
+      for (final s in serverState.servers.value) s.url,
+    };
+    if (mode == 'replace') {
+      // 重置 ID 计数器，让新列表从 1 开始
+      ServerMod.setNextId(1);
+      final replaced = [
+        for (var i = 0; i < imported.length; i++)
+          ServerMod(
+            name: imported[i].name,
+            url: imported[i].url,
+            enable: imported[i].enable,
+            sortOrder: i,
+          ),
+      ];
+      await serverState.setServers(replaced);
+      if (!context.mounted) return;
+      showAppToast(context, '已导入 ${replaced.length} 台服务器');
+    } else {
+      final existing = List<ServerMod>.from(serverState.servers.value);
+      var appended = 0;
+      for (final s in imported) {
+        if (existingUrls.contains(s.url)) continue;
+        existingUrls.add(s.url);
+        existing.add(
+          ServerMod(
+            name: s.name,
+            url: s.url,
+            enable: s.enable,
+            sortOrder: existing.length,
+          ),
+        );
+        appended++;
+      }
+      await serverState.setServers(existing);
+      if (!context.mounted) return;
+      final skipped = imported.length - appended;
+      showAppToast(
+        context,
+        skipped > 0 ? '已追加 $appended 台，跳过 $skipped 台重复' : '已追加 $appended 台',
+      );
+    }
+  } catch (e) {
+    if (!context.mounted) return;
+    showAppToast(context, '导入失败：${errorText(e)}');
   }
 }
 
@@ -123,7 +259,7 @@ class _ServersMainPageState extends State<ServersMainPage> {
     );
   }
 
-  /// 宽屏页头右侧：玻璃刷新圆钮 + 主色「添加」胶囊。
+  /// 宽屏页头右侧：玻璃刷新圆钮 + 导入导出按钮 + 主色「添加」胶囊。
   ///
   /// 与手机端悬浮底栏的行动胶囊一一对应，只是换成桌面更合适的图标按钮。
   List<Widget> _buildHeaderActions(
@@ -149,6 +285,14 @@ class _ServersMainPageState extends State<ServersMainPage> {
             : Icon(Icons.refresh_rounded, size: 20, color: palette.textPrimary),
       ),
       const SizedBox(width: 8),
+      GlassIconButton(
+        size: AppDimensions.iconButtonSize,
+        tooltip: '导入 / 导出服务器',
+        semanticsLabel: '导入或导出服务器列表',
+        onPressed: () => unawaited(showServerImportExportMenu(context)),
+        child: Icon(Icons.swap_vert_rounded, size: 20, color: palette.textPrimary),
+      ),
+      const SizedBox(width: 8),
       SizedBox(
         height: AppDimensions.iconButtonSize,
         child: Material(
@@ -171,7 +315,7 @@ class _ServersMainPageState extends State<ServersMainPage> {
                     style: TextStyle(
                       color: palette.onAccent,
                       fontWeight: FontWeight.w600,
-                      fontSize: 14,
+                      fontSize: AppTypography.emphasis,
                     ),
                   ),
                 ],

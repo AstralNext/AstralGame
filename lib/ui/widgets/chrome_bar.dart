@@ -1,4 +1,5 @@
 import 'package:astral_game/config/app_dimensions.dart';
+import 'package:astral_game/config/app_typography.dart';
 import 'package:astral_game/config/theme.dart';
 import 'package:flutter/material.dart';
 
@@ -44,7 +45,7 @@ class ChromeBar extends StatelessWidget {
                       'Astral Game',
                       style: TextStyle(
                         color: palette.textPrimary,
-                        fontSize: 13,
+                        fontSize: AppTypography.body,
                         fontWeight: FontWeight.w600,
                       ),
                     )

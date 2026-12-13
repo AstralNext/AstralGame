@@ -1,4 +1,5 @@
 import 'package:astral_game/config/app_dimensions.dart';
+import 'package:astral_game/config/app_typography.dart';
 import 'package:astral_game/config/theme.dart';
 import 'package:astral_game/data/models/enhanced_node_info.dart';
 import 'package:astral_game/data/services/node_management_service.dart';
@@ -199,7 +200,7 @@ class _UserSpeedLine extends StatelessWidget {
     if (!node.hasSpeedTest) {
       return Text(
         '未测速',
-        style: TextStyle(fontSize: 12, color: palette.textTertiary),
+        style: TextStyle(fontSize: AppTypography.label, color: palette.textTertiary),
       );
     }
 
@@ -209,14 +210,14 @@ class _UserSpeedLine extends StatelessWidget {
         children: [
           TextSpan(
             text: '测速 ',
-            style: TextStyle(fontSize: 11.5, color: palette.textTertiary),
+            style: TextStyle(fontSize: AppTypography.label, color: palette.textTertiary),
           ),
           TextSpan(
             text:
                 '↓ ${_formatMbps(node.peerDownloadMbps)}   '
                 '↑ ${_formatMbps(node.peerUploadMbps)} Mbps',
             style: TextStyle(
-              fontSize: 12,
+              fontSize: AppTypography.label,
               fontWeight: FontWeight.w500,
               color: palette.textSecondary,
               fontFeatures: const [FontFeature.tabularFigures()],
@@ -226,7 +227,7 @@ class _UserSpeedLine extends StatelessWidget {
             TextSpan(
               text: '   ·   丢包 ${loss.toStringAsFixed(1)}%',
               style: TextStyle(
-                fontSize: 11,
+                fontSize: AppTypography.caption,
                 fontWeight: FontWeight.w500,
                 color: context.astralPalette.error,
               ),
@@ -272,7 +273,7 @@ class _UserMetaLine extends StatelessWidget {
                 TextSpan(
                   text: hasIpv4 ? node.ipv4 : '未分配 IP',
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: AppTypography.label,
                     color: hasIpv4
                         ? palette.textSecondary
                         : palette.textTertiary,
@@ -283,7 +284,7 @@ class _UserMetaLine extends StatelessWidget {
                   TextSpan(
                     text: '   ${isDirect ? '直连' : '中转'}',
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: AppTypography.caption,
                       fontWeight: FontWeight.w600,
                       color: isDirect ? palette.online : palette.warning,
                     ),
@@ -291,13 +292,13 @@ class _UserMetaLine extends StatelessWidget {
                 if (versionNumber.isNotEmpty)
                   TextSpan(
                     text: '   $versionNumber',
-                    style: TextStyle(fontSize: 11, color: palette.textTertiary),
+                    style: TextStyle(fontSize: AppTypography.caption, color: palette.textTertiary),
                   ),
                 if (metrics.lossRate > 0)
                   TextSpan(
                     text: '   丢包 ${metrics.lossRate.toStringAsFixed(1)}%',
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: AppTypography.caption,
                       fontWeight: FontWeight.w500,
                       color: palette.error,
                     ),
@@ -314,7 +315,7 @@ class _UserMetaLine extends StatelessWidget {
                 node.ipv6,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 11, color: palette.textTertiary),
+                style: TextStyle(fontSize: AppTypography.caption, color: palette.textTertiary),
               ),
             ),
         ],
@@ -366,7 +367,7 @@ class _UserMainContentRow extends StatelessWidget {
                           child: Text(
                             node.customName ?? '...',
                             style: TextStyle(
-                              fontSize: 15.5,
+                              fontSize: AppTypography.heading,
                               height: 1.25,
                               fontWeight: FontWeight.w600,
                               color: node.customName != null
@@ -393,7 +394,7 @@ class _UserMainContentRow extends StatelessWidget {
                             child: Text(
                               '本机',
                               style: TextStyle(
-                                fontSize: 10,
+                                fontSize: AppTypography.micro,
                                 height: 1.3,
                                 fontWeight: FontWeight.w600,
                                 color: palette.accent,
@@ -413,7 +414,7 @@ class _UserMainContentRow extends StatelessWidget {
                       return Text(
                         '${metrics.latencyMs.round()} ms',
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: AppTypography.label,
                           fontWeight: FontWeight.w600,
                           color: latencyColor(metrics.latencyMs),
                           fontFeatures: const [FontFeature.tabularFigures()],
@@ -430,7 +431,7 @@ class _UserMainContentRow extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: AppTypography.label,
                     color: node.hasValidIpv4
                         ? palette.textSecondary
                         : palette.textTertiary,
@@ -446,7 +447,7 @@ class _UserMainContentRow extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: AppTypography.label,
                         height: 1.35,
                         color: palette.textSecondary,
                       ),

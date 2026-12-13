@@ -43,12 +43,25 @@ abstract final class AppDimensions {
   /// 悬浮胶囊底栏的基准高度（与 BottomNav 保持一致）。
   static const navBarHeight = 64.0;
 
-  /// 动效时长统一档位，避免各页面散写 150/160/220/240/320ms。
+  /// 动效三档统一节奏：微交互 150 / 常规过渡 200 / 页面级 260。
+  ///
+  /// 所有动画都必须取这里的档位，禁止再散写 180 / 190 / 220 / 240 这类近似值——
+  /// 相邻档只差 10~20ms 时人眼能察觉「节奏不齐」，却说不清哪里怪。
   static const motionFast = Duration(milliseconds: 150);
-  static const motionBase = Duration(milliseconds: 160);
-  static const motionMedium = Duration(milliseconds: 220);
-  static const motionSheet = Duration(milliseconds: 240);
-  static const motionPage = Duration(milliseconds: 320);
+
+  /// 页签切换、搜索胶囊、底部弹层、状态点渐变等常规过渡。
+  static const motionBase = Duration(milliseconds: 200);
+
+  /// 二级页推入 / 退出。
+  static const motionPage = Duration(milliseconds: 260);
+
+  /// 列表项逐个入场的起始延迟（[FadeInSection.order] 的乘数）。
+  static const fadeStagger = Duration(milliseconds: 60);
+
+  /// 骨架屏 shimmer 一个完整周期。
+  static const shimmerPeriod = Duration(milliseconds: 1100);
+
+  /// 主题切换水滴揭示的总时长。
   static const motionReveal = Duration(milliseconds: 580);
 
   /// 底栏随系统字号放大，最多放大到 1.3 倍。
@@ -93,18 +106,6 @@ abstract final class AppDimensions {
   static const iconButtonSize = 40.0;
 
   static const iconSize = 22.0;
-
-  static const fadeBaseDelayMs = 60;
-  static const fadeDurationMs = 250;
-
-  /// Tab 切换（页面 + 底栏指示器 + 行动胶囊）的统一时基。
-  static const tabTransitionMs = 220;
-
-  /// 手机搜索胶囊入场 / 退场。
-  static const searchBarTransitionMs = 190;
-
-  /// 导航项按压放大。
-  static const navPressMs = 180;
 }
 
 /// 全站统一断点，避免各页面各写一套魔法数字。

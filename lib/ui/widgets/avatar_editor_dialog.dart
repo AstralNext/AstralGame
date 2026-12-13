@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'package:astral_game/config/app_dimensions.dart';
+import 'package:astral_game/config/app_typography.dart';
 
 import 'package:astral_game/config/theme.dart';
 import 'package:astral_game/ui/widgets/app_toast.dart';
@@ -236,7 +237,7 @@ class _AvatarEditorDialogState extends State<_AvatarEditorDialog> {
                             ),
                           ),
                           textStyle: const TextStyle(
-                            fontSize: 15,
+                            fontSize: AppTypography.title,
                             fontWeight: FontWeight.w600,
                           ),
                         ),

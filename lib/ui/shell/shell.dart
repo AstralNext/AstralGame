@@ -3,6 +3,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:astral_game/config/app_dimensions.dart';
+import 'package:astral_game/config/app_motion.dart';
 import 'package:astral_game/config/theme.dart';
 import 'package:astral_game/data/models/active_room_session.dart';
 import 'package:astral_game/data/services/app_settings_service.dart';
@@ -419,13 +420,10 @@ class _ShellState extends State<Shell> with WindowListener, TrayListener {
     if (controller == null || !controller.hasClients || controller.offset <= 0) {
       return;
     }
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     unawaited(
       controller.animateTo(
         0,
-        duration: reduceMotion
-            ? const Duration(milliseconds: 1)
-            : AppDimensions.motionPage,
+        duration: AppMotion.tick(context, AppDimensions.motionPage),
         curve: Curves.easeOutCubic,
       ),
     );
@@ -475,6 +473,11 @@ class _ShellState extends State<Shell> with WindowListener, TrayListener {
           getIt<ServerStatusState>().probingServerIds.value.isNotEmpty;
       return [
         BottomNavAction(
+          icon: Icons.swap_vert_rounded,
+          tooltip: '导入 / 导出',
+          onPressed: () => unawaited(showServerImportExportMenu(context)),
+        ),
+        BottomNavAction(
           icon: Icons.refresh_rounded,
           tooltip: probing ? '正在检测' : '重新检测并测速',
           loading: probing,
@@ -516,10 +519,7 @@ class _ShellState extends State<Shell> with WindowListener, TrayListener {
         isCompact && _showBookmarks && _selectedIndex == _bookmarksSlotIndex;
     final searchOpen = showBookmarkSearch && _bookmarkSearchOpen;
     final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    final searchDuration = reduceMotion
-        ? Duration.zero
-        : const Duration(milliseconds: AppDimensions.searchBarTransitionMs);
+    final searchDuration = AppMotion.of(context, AppDimensions.motionBase);
     // 没有键盘时搜索胶囊停在底栏上方：底栏贴底留白 + 胶囊自身高度（含内部留白）。
     final navTopOffset =
         AppDimensions.navBottomGap(context) +

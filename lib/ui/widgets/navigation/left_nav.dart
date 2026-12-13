@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:astral_game/config/app_dimensions.dart';
+import 'package:astral_game/config/app_motion.dart';
 import 'package:astral_game/config/theme.dart';
 import 'package:astral_game/ui/widgets/avatar_widget.dart';
 import 'package:astral_game/ui/widgets/glass_capsule.dart';
@@ -308,9 +309,7 @@ class _SideNavItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.astralPalette;
     // 减少动态效果时状态点直接切换，不做缩放/淡入。
-    final dotDuration = MediaQuery.disableAnimationsOf(context)
-        ? Duration.zero
-        : const Duration(milliseconds: 200);
+    final dotDuration = AppMotion.of(context, AppDimensions.motionBase);
     final iconColor = Color.lerp(
       palette.textTertiary,
       palette.accent,
@@ -420,7 +419,7 @@ class _SideNavItem extends StatelessWidget {
         highlightColor: Colors.transparent,
         child: AnimatedScale(
           scale: pressed ? 1.08 : 1.0,
-          duration: const Duration(milliseconds: AppDimensions.navPressMs),
+          duration: AppDimensions.motionFast,
           curve: Curves.easeOutBack,
           child: Column(
             mainAxisSize: MainAxisSize.min,

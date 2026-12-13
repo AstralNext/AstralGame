@@ -5,10 +5,8 @@ import 'package:flutter/material.dart';
 PageRoute<T> astralPageRoute<T>(Widget page) {
   return PageRouteBuilder<T>(
     pageBuilder: (context, animation, secondaryAnimation) => page,
-    transitionDuration:
-        const Duration(milliseconds: AppDimensions.fadeDurationMs),
-    reverseTransitionDuration:
-        const Duration(milliseconds: AppDimensions.fadeDurationMs),
+    transitionDuration: AppDimensions.motionPage,
+    reverseTransitionDuration: AppDimensions.motionPage,
     transitionsBuilder: (context, animation, secondaryAnimation, child) {
       final curved = CurvedAnimation(
         parent: animation,

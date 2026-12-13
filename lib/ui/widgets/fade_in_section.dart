@@ -7,12 +7,8 @@ class FadeInSection extends StatelessWidget {
     super.key,
     required this.child,
     this.order = 0,
-    this.baseDelay = const Duration(
-      milliseconds: AppDimensions.fadeBaseDelayMs,
-    ),
-    this.duration = const Duration(
-      milliseconds: AppDimensions.fadeDurationMs,
-    ),
+    this.baseDelay = AppDimensions.fadeStagger,
+    this.duration = AppDimensions.motionPage,
     this.offsetY = 12,
   });
 

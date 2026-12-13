@@ -1,4 +1,5 @@
 import 'package:astral_game/config/app_dimensions.dart';
+import 'package:astral_game/config/app_typography.dart';
 import 'package:astral_game/config/theme.dart';
 import 'package:flutter/material.dart';
 
@@ -160,7 +161,7 @@ class _CreateJoinPillState extends State<CreateJoinPill> {
                 Text(
                   '创建',
                   style: textTheme.labelLarge?.copyWith(
-                    fontSize: 14,
+                    fontSize: AppTypography.emphasis,
                     color: palette.onAccent,
                     fontWeight: FontWeight.w700,
                   ),
@@ -229,7 +230,7 @@ class _CreateJoinPillState extends State<CreateJoinPill> {
                   Text(
                     '加入',
                     style: textTheme.labelLarge?.copyWith(
-                      fontSize: 14,
+                      fontSize: AppTypography.emphasis,
                       color: palette.textSecondary,
                       fontWeight: FontWeight.w600,
                     ),

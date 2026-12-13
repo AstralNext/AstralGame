@@ -87,7 +87,7 @@ class _ToastViewState extends State<_ToastView>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: AppDimensions.motionMedium,
+      duration: AppDimensions.motionBase,
       reverseDuration: AppDimensions.motionBase,
     );
     final curve = CurvedAnimation(

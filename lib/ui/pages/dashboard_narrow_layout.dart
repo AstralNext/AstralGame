@@ -10,6 +10,8 @@ import 'package:astral_game/ui/widgets/room_open_games_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:signals/signals_flutter.dart';
 
+import 'dashboard_room_view.dart';
+
 class DashboardNarrowLayout extends StatelessWidget {
   const DashboardNarrowLayout({
     super.key,
@@ -29,16 +31,14 @@ class DashboardNarrowLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Watch((context) {
-      final session = roomState.session.value;
-      final showRoom = session != null;
-      // 传输可用（TUN/VPN 就绪）才算已连接；实例存在与否不再是 UI 口径。
-      final isConnected = roomState.isConnected.value;
-      // 已有会话且仍在建联。
-      final isLinking = getIt<ConnectionService>().isLinking.value;
+      final view = DashboardRoomView(
+        roomState: roomState,
+        connection: getIt<ConnectionService>(),
+      );
 
       final username = nodeManagement.currentUsername.value.trim();
 
-      if (!showRoom) {
+      if (!view.showRoom) {
         return Column(
           children: [
             Expanded(
@@ -60,7 +60,7 @@ class DashboardNarrowLayout extends StatelessWidget {
         );
       }
 
-      final active = session;
+      final active = view.session!;
       return CustomScrollView(
         key: const PageStorageKey<String>('dashboard_narrow_scroll'),
         controller: scrollController,
@@ -76,7 +76,7 @@ class DashboardNarrowLayout extends StatelessWidget {
             sliver: SliverToBoxAdapter(
               child: _NarrowRoomHeader(
                 roomState: roomState,
-                isLinking: isLinking,
+                isLinking: view.isLinking,
                 username: username,
                 gameId: active.gameId,
                 callbacks: callbacks,
@@ -93,7 +93,7 @@ class DashboardNarrowLayout extends StatelessWidget {
             sliver: SliverToBoxAdapter(
               child: _NarrowOpenGamesSlot(
                 gameId: active.gameId,
-                isConnected: isConnected,
+                isConnected: view.isConnected,
               ),
             ),
           ),
@@ -167,7 +167,7 @@ class _NarrowOpenGamesSlot extends StatelessWidget {
       if (!showOpenGames) return const SizedBox.shrink();
       final openGamesHeight = openListings.isEmpty ? 72.0 : 220.0;
       return AnimatedSize(
-        duration: AppDimensions.motionSheet,
+        duration: AppDimensions.motionPage,
         curve: Curves.easeOutCubic,
         alignment: Alignment.topCenter,
         child: SizedBox(

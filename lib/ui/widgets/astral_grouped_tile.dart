@@ -1,4 +1,5 @@
 import 'package:astral_game/config/app_dimensions.dart';
+import 'package:astral_game/config/app_typography.dart';
 import 'package:astral_game/config/theme.dart';
 import 'package:astral_game/ui/widgets/grouped_tile_shape.dart';
 import 'package:flutter/material.dart';
@@ -89,7 +90,7 @@ class AstralGroupedTile extends StatelessWidget {
                         Text(
                           label,
                           style: theme.textTheme.titleMedium?.copyWith(
-                            fontSize: 15,
+                            fontSize: AppTypography.title,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
