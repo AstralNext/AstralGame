@@ -6,7 +6,6 @@ use easytier::instance::factory::{native_cli_instance_manager, NativeInstanceMan
 pub use easytier::proto;
 pub use easytier::proto::api::instance::{PeerRoutePair, Route};
 pub use easytier::proto::common::NatType;
-use flutter_rust_bridge::frb;
 use lazy_static::lazy_static;
 use std::collections::HashMap;
 use std::sync::OnceLock;
@@ -17,8 +16,8 @@ const LOCAL_SYNTHETIC_PEER_ID: u32 = 0;
 
 lazy_static! {
     static ref RT: Runtime = Runtime::new().expect("failed to create tokio runtime");
-    // 上游把签名改成了 (shared_runtime, thread_count) -> Result；这里保持旧行为：
-    // 不开共享 runtime，每个实例自己建 runtime。
+    // 上游把签名改成了 (shared_runtime, thread_count) -> Result；这里固定不开共享
+    // runtime（每个实例自建），与既有行为一致。切换 shared_runtime 需单独验证。
     static ref MANAGER: NativeInstanceManager =
         native_cli_instance_manager(false, 0).expect("failed to create easytier instance manager");
 }
@@ -406,14 +405,6 @@ fn spawn_event_forwarder(
             }
         }
     })
-}
-
-/// EasyTier 内核版本号。
-// 遗留诊断接口：Dart 侧无调用方，且产品上不展示内核版本（避免被当成协议版本），
-// 不再导出到 FFI。
-#[frb(ignore)]
-pub fn easytier_version() -> Result<String, String> {
-    Ok(easytier::VERSION.to_string())
 }
 
 pub async fn is_easytier_running(instance_id: String) -> bool {

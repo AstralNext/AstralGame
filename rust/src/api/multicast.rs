@@ -134,40 +134,6 @@ pub fn create_multicast_sender(
     })
 }
 
-/// 创建并启动一个组播发送器（带自定义绑定地址）
-// 遗留参数化入口：现有调用场景都走 create_multicast_sender（绑定 0.0.0.0:0），
-// Dart 侧无调用方，不再导出到 FFI。
-#[frb(ignore)]
-pub fn create_multicast_sender_with_bind(
-    multicast_addr: String,
-    port: u16,
-    bind_addr: String,
-    data: Vec<u8>,
-    interval_ms: u64,
-) -> Result<usize, String> {
-    MULTICAST_RT.block_on(async move {
-        let mut sender = match MulticastSender::new(multicast_addr.clone(), port, data, interval_ms)
-        {
-            Ok(s) => s.with_bind_addr(bind_addr.clone()),
-            Err(e) => return Err(format!("创建组播发送器失败: {}", e)),
-        };
-
-        match sender.start().await {
-            Ok(_) => {
-                let mut senders = MULTICAST_SENDERS.lock().await;
-                senders.push(sender);
-                let index = senders.len() - 1;
-                println!(
-                    "组播发送器已启动: {}:{}, 绑定: {}, 间隔: {}ms, 索引: {}",
-                    multicast_addr, port, bind_addr, interval_ms, index
-                );
-                Ok(index)
-            }
-            Err(e) => Err(format!("启动组播发送器失败: {}", e)),
-        }
-    })
-}
-
 /// 停止指定索引的组播发送器
 pub fn stop_multicast_sender(index: usize) -> Result<(), String> {
     MULTICAST_RT.block_on(async move {
@@ -197,31 +163,6 @@ pub fn stop_all_multicast_senders() -> Result<(), String> {
         senders.clear();
         println!("已停止 {n} 个组播发送器");
         Ok(())
-    })
-}
-
-/// 获取所有正在运行的组播发送器数量
-// 仅供 Rust 内部/调试使用：Dart 侧无任何调用方，不再导出到 FFI。
-#[frb(ignore)]
-pub fn get_multicast_sender_count() -> usize {
-    MULTICAST_RT.block_on(async move {
-        let senders = MULTICAST_SENDERS.lock().await;
-        senders.len()
-    })
-}
-
-/// 检查指定发送器是否正在运行
-// 仅供 Rust 内部/调试使用：Dart 侧无任何调用方，不再导出到 FFI。
-#[frb(ignore)]
-pub fn is_multicast_sender_running(index: usize) -> bool {
-    MULTICAST_RT.block_on(async move {
-        let senders = MULTICAST_SENDERS.lock().await;
-
-        if index >= senders.len() {
-            return false;
-        }
-
-        senders[index].is_running()
     })
 }
 

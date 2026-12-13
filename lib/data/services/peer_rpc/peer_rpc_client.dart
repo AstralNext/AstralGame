@@ -28,7 +28,7 @@ class PeerRpcClient {
         : instanceId;
   }
 
-  /// 释放资源（兼容旧 `dispose()` 接口）。
+  /// DI 关闭时的释放钩子：解绑当前实例。
   void dispose() {
     _instanceId = null;
   }

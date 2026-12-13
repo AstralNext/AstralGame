@@ -23,7 +23,7 @@ class P2PConfigService {
     return buffer.toString();
   }
 
-  /// 构建 TOML：双方共享 [roomPassword] 作为 network_secret（旧版密码进房）。
+  /// 构建 TOML：双方共享 [roomPassword] 作为 network_secret。
   ///
   /// [isDhcp] 控制是否让 EasyTier 自动分配虚拟 IP；打开时用 [kRoomDhcpIpv4Cidr]
   /// 作为初始网段，关闭时使用 [virtualIp] 作为固定 IP（写入顶层 `ipv4`）。

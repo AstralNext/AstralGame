@@ -4,7 +4,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'active_room_session.freezed.dart';
 part 'active_room_session.g.dart';
 
-/// 短码 / 离线邀请载荷：共享 network_name + network_secret（旧版进网方式）。
+/// 短码 / 离线邀请载荷：共享 network_name + network_secret，这是当前唯一的进网方式。
 @freezed
 abstract class RoomInvitePayload with _$RoomInvitePayload {
   const RoomInvitePayload._();
@@ -12,7 +12,8 @@ abstract class RoomInvitePayload with _$RoomInvitePayload {
   // ignore: invalid_annotation_target
   @JsonSerializable(explicitToJson: true)
   const factory RoomInvitePayload({
-    @Default(1) final int v,
+  // 协议版本位：当前恒为 1，没有任何分支逻辑，保留给后续邀请格式演进。
+  @Default(1) final int v,
     @JsonKey(name: 'game_id') required final String gameId,
     @JsonKey(name: 'game_name') required final String gameName,
     @JsonKey(name: 'network_name') required final String networkName,
