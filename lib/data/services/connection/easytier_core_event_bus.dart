@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:astral_game/src/rust/api/p2p.dart' show CoreLogEventC;
+import 'package:astral_game/src/rust/api/p2p/logging.dart' show CoreLogEventC;
 
 /// EasyTier 内核事件总线。
 ///

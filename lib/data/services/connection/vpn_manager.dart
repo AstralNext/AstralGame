@@ -3,7 +3,7 @@ import 'package:astral_game/data/state/vpn_state.dart';
 import 'package:astral_game/utils/client_runtime_info.dart';
 import 'package:astral_game/utils/input_validator.dart';
 import 'package:astral_game/utils/logger.dart';
-import 'package:astral_game/src/rust/api/p2p.dart' show setTunFd;
+import 'package:astral_game/src/rust/api/p2p/tun.dart' show setTunFd;
 import 'package:vpn_service_plugin/vpn_service_plugin.dart';
 
 /// AstralGame 侧 VPN：委托 [AndroidVpnSession]，状态写入 [VpnState]。

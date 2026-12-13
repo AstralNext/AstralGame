@@ -7,7 +7,12 @@ import 'api/firewall.dart';
 import 'api/forward.dart';
 import 'api/magic_wall.dart';
 import 'api/multicast.dart';
-import 'api/p2p.dart';
+import 'api/p2p/credential.dart';
+import 'api/p2p/instance.dart';
+import 'api/p2p/logging.dart';
+import 'api/p2p/rpc.dart';
+import 'api/p2p/status.dart';
+import 'api/p2p/tun.dart';
 import 'api/process.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -70,7 +75,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.12.0';
 
   @override
-  int get rustContentHash => -1804770090;
+  int get rustContentHash => -1859511038;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -126,7 +131,7 @@ abstract class RustLibApi extends BaseApi {
 
   Future<void> crateApiMagicWallAddMagicWallRule({required MagicWallRule rule});
 
-  Future<AppCallResultC> crateApiP2PAppCall({
+  Future<AppCallResultC> crateApiP2PRpcAppCall({
     required String instanceId,
     required int dstPeerId,
     required String channel,
@@ -136,7 +141,7 @@ abstract class RustLibApi extends BaseApi {
     required int timeoutMs,
   });
 
-  Future<bool> crateApiP2PAppCallReply({
+  Future<bool> crateApiP2PRpcAppCallReply({
     required String instanceId,
     required BigInt token,
     required int status,
@@ -144,7 +149,7 @@ abstract class RustLibApi extends BaseApi {
     required List<int> payload,
   });
 
-  Future<void> crateApiP2PAppNotify({
+  Future<void> crateApiP2PRpcAppNotify({
     required String instanceId,
     required int dstPeerId,
     required String channel,
@@ -152,16 +157,16 @@ abstract class RustLibApi extends BaseApi {
     required int timeoutMs,
   });
 
-  Future<void> crateApiP2PClearLanNat({required String instanceId});
+  Future<void> crateApiP2PInstanceClearLanNat({required String instanceId});
 
-  Future<void> crateApiP2PCloseInstance({required String instanceId});
+  Future<void> crateApiP2PInstanceCloseInstance({required String instanceId});
 
   Future<BigInt> crateApiForwardCreateForwardServer({
     required String listenAddr,
     required String forwardAddr,
   });
 
-  Future<String> crateApiP2PCreateInstance({
+  Future<String> crateApiP2PInstanceCreateInstance({
     required String configToml,
     required bool watchEvent,
   });
@@ -173,7 +178,7 @@ abstract class RustLibApi extends BaseApi {
     required BigInt intervalMs,
   });
 
-  Future<GeneratedCredentialC> crateApiP2PGenerateCredential({
+  Future<GeneratedCredentialC> crateApiP2PCredentialGenerateCredential({
     required String instanceId,
     required PlatformInt64 ttlSeconds,
     required bool reusable,
@@ -187,17 +192,19 @@ abstract class RustLibApi extends BaseApi {
 
   Future<MagicWallStatus> crateApiMagicWallGetMagicWallStatus();
 
-  Future<KVNetworkStatus> crateApiP2PGetNetworkStatus({
+  Future<KVNetworkStatus> crateApiP2PStatusGetNetworkStatus({
     required String instanceId,
   });
 
   Future<void> crateApiSimpleInitApp();
 
-  Future<bool> crateApiP2PIsEasytierRunning({required String instanceId});
+  Future<bool> crateApiP2PInstanceIsEasytierRunning({
+    required String instanceId,
+  });
 
-  Future<String> crateApiP2PLanNatPickFakeIp();
+  Future<String> crateApiP2PInstanceLanNatPickFakeIp();
 
-  Future<List<CredentialInfoC>> crateApiP2PListCredentials({
+  Future<List<CredentialInfoC>> crateApiP2PCredentialListCredentials({
     required String instanceId,
   });
 
@@ -206,9 +213,9 @@ abstract class RustLibApi extends BaseApi {
     required List<String> windowNeedles,
   });
 
-  Future<int> crateApiP2PMyPeerId({required String instanceId});
+  Future<int> crateApiP2PRpcMyPeerId({required String instanceId});
 
-  Future<PlatformInt64> crateApiP2PPeerPing({
+  Future<PlatformInt64> crateApiP2PRpcPeerPing({
     required String instanceId,
     required int dstPeerId,
     required int timeoutMs,
@@ -218,7 +225,7 @@ abstract class RustLibApi extends BaseApi {
 
   Future<void> crateApiMagicWallRemoveMagicWallRule({required String ruleId});
 
-  Future<bool> crateApiP2PRevokeCredential({
+  Future<bool> crateApiP2PCredentialRevokeCredential({
     required String instanceId,
     required String credentialId,
   });
@@ -228,13 +235,13 @@ abstract class RustLibApi extends BaseApi {
     required bool enable,
   });
 
-  Future<void> crateApiP2PSetLanNat({
+  Future<void> crateApiP2PInstanceSetLanNat({
     required String instanceId,
     required String fakeIp,
     required List<int> ports,
   });
 
-  Future<void> crateApiP2PSetTunFd({
+  Future<void> crateApiP2PTunSetTunFd({
     required String instanceId,
     required int fd,
   });
@@ -259,11 +266,11 @@ abstract class RustLibApi extends BaseApi {
 
   Future<void> crateApiMulticastStopMulticastSender({required BigInt index});
 
-  Stream<AppInboundEventC> crateApiP2PSubscribeAppInbound({
+  Stream<AppInboundEventC> crateApiP2PRpcSubscribeAppInbound({
     required String instanceId,
   });
 
-  Stream<CoreLogEventC> crateApiP2PSubscribeCoreLogs();
+  Stream<CoreLogEventC> crateApiP2PLoggingSubscribeCoreLogs();
 
   RustArcIncrementStrongCountFnType
   get rust_arc_increment_strong_count_ForwardServer;
@@ -745,7 +752,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: 'add_magic_wall_rule', argNames: ['rule']);
 
   @override
-  Future<AppCallResultC> crateApiP2PAppCall({
+  Future<AppCallResultC> crateApiP2PRpcAppCall({
     required String instanceId,
     required int dstPeerId,
     required String channel,
@@ -776,7 +783,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_app_call_result_c,
           decodeErrorData: sse_decode_String,
         ),
-        constMeta: kCrateApiP2PAppCallConstMeta,
+        constMeta: kCrateApiP2PRpcAppCallConstMeta,
         argValues: [
           instanceId,
           dstPeerId,
@@ -791,7 +798,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     );
   }
 
-  TaskConstMeta get kCrateApiP2PAppCallConstMeta => const TaskConstMeta(
+  TaskConstMeta get kCrateApiP2PRpcAppCallConstMeta => const TaskConstMeta(
     debugName: 'app_call',
     argNames: [
       'instanceId',
@@ -805,7 +812,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   );
 
   @override
-  Future<bool> crateApiP2PAppCallReply({
+  Future<bool> crateApiP2PRpcAppCallReply({
     required String instanceId,
     required BigInt token,
     required int status,
@@ -832,20 +839,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_bool,
           decodeErrorData: sse_decode_String,
         ),
-        constMeta: kCrateApiP2PAppCallReplyConstMeta,
+        constMeta: kCrateApiP2PRpcAppCallReplyConstMeta,
         argValues: [instanceId, token, status, errorMsg, payload],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiP2PAppCallReplyConstMeta => const TaskConstMeta(
+  TaskConstMeta get kCrateApiP2PRpcAppCallReplyConstMeta => const TaskConstMeta(
     debugName: 'app_call_reply',
     argNames: ['instanceId', 'token', 'status', 'errorMsg', 'payload'],
   );
 
   @override
-  Future<void> crateApiP2PAppNotify({
+  Future<void> crateApiP2PRpcAppNotify({
     required String instanceId,
     required int dstPeerId,
     required String channel,
@@ -872,20 +879,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_unit,
           decodeErrorData: sse_decode_String,
         ),
-        constMeta: kCrateApiP2PAppNotifyConstMeta,
+        constMeta: kCrateApiP2PRpcAppNotifyConstMeta,
         argValues: [instanceId, dstPeerId, channel, payload, timeoutMs],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiP2PAppNotifyConstMeta => const TaskConstMeta(
+  TaskConstMeta get kCrateApiP2PRpcAppNotifyConstMeta => const TaskConstMeta(
     debugName: 'app_notify',
     argNames: ['instanceId', 'dstPeerId', 'channel', 'payload', 'timeoutMs'],
   );
 
   @override
-  Future<void> crateApiP2PClearLanNat({required String instanceId}) {
+  Future<void> crateApiP2PInstanceClearLanNat({required String instanceId}) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
@@ -902,18 +909,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_unit,
           decodeErrorData: sse_decode_String,
         ),
-        constMeta: kCrateApiP2PClearLanNatConstMeta,
+        constMeta: kCrateApiP2PInstanceClearLanNatConstMeta,
         argValues: [instanceId],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiP2PClearLanNatConstMeta =>
+  TaskConstMeta get kCrateApiP2PInstanceClearLanNatConstMeta =>
       const TaskConstMeta(debugName: 'clear_lan_nat', argNames: ['instanceId']);
 
   @override
-  Future<void> crateApiP2PCloseInstance({required String instanceId}) {
+  Future<void> crateApiP2PInstanceCloseInstance({required String instanceId}) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
@@ -930,17 +937,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_unit,
           decodeErrorData: sse_decode_String,
         ),
-        constMeta: kCrateApiP2PCloseInstanceConstMeta,
+        constMeta: kCrateApiP2PInstanceCloseInstanceConstMeta,
         argValues: [instanceId],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiP2PCloseInstanceConstMeta => const TaskConstMeta(
-    debugName: 'close_instance',
-    argNames: ['instanceId'],
-  );
+  TaskConstMeta get kCrateApiP2PInstanceCloseInstanceConstMeta =>
+      const TaskConstMeta(
+        debugName: 'close_instance',
+        argNames: ['instanceId'],
+      );
 
   @override
   Future<BigInt> crateApiForwardCreateForwardServer({
@@ -978,7 +986,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
-  Future<String> crateApiP2PCreateInstance({
+  Future<String> crateApiP2PInstanceCreateInstance({
     required String configToml,
     required bool watchEvent,
   }) {
@@ -999,17 +1007,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_String,
           decodeErrorData: sse_decode_String,
         ),
-        constMeta: kCrateApiP2PCreateInstanceConstMeta,
+        constMeta: kCrateApiP2PInstanceCreateInstanceConstMeta,
         argValues: [configToml, watchEvent],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiP2PCreateInstanceConstMeta => const TaskConstMeta(
-    debugName: 'create_instance',
-    argNames: ['configToml', 'watchEvent'],
-  );
+  TaskConstMeta get kCrateApiP2PInstanceCreateInstanceConstMeta =>
+      const TaskConstMeta(
+        debugName: 'create_instance',
+        argNames: ['configToml', 'watchEvent'],
+      );
 
   @override
   Future<BigInt> crateApiMulticastCreateMulticastSender({
@@ -1051,7 +1060,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
-  Future<GeneratedCredentialC> crateApiP2PGenerateCredential({
+  Future<GeneratedCredentialC> crateApiP2PCredentialGenerateCredential({
     required String instanceId,
     required PlatformInt64 ttlSeconds,
     required bool reusable,
@@ -1074,14 +1083,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_generated_credential_c,
           decodeErrorData: sse_decode_String,
         ),
-        constMeta: kCrateApiP2PGenerateCredentialConstMeta,
+        constMeta: kCrateApiP2PCredentialGenerateCredentialConstMeta,
         argValues: [instanceId, ttlSeconds, reusable],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiP2PGenerateCredentialConstMeta =>
+  TaskConstMeta get kCrateApiP2PCredentialGenerateCredentialConstMeta =>
       const TaskConstMeta(
         debugName: 'generate_credential',
         argNames: ['instanceId', 'ttlSeconds', 'reusable'],
@@ -1179,7 +1188,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: 'get_magic_wall_status', argNames: []);
 
   @override
-  Future<KVNetworkStatus> crateApiP2PGetNetworkStatus({
+  Future<KVNetworkStatus> crateApiP2PStatusGetNetworkStatus({
     required String instanceId,
   }) {
     return handler.executeNormal(
@@ -1198,14 +1207,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_kv_network_status,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiP2PGetNetworkStatusConstMeta,
+        constMeta: kCrateApiP2PStatusGetNetworkStatusConstMeta,
         argValues: [instanceId],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiP2PGetNetworkStatusConstMeta =>
+  TaskConstMeta get kCrateApiP2PStatusGetNetworkStatusConstMeta =>
       const TaskConstMeta(
         debugName: 'get_network_status',
         argNames: ['instanceId'],
@@ -1239,7 +1248,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: 'init_app', argNames: []);
 
   @override
-  Future<bool> crateApiP2PIsEasytierRunning({required String instanceId}) {
+  Future<bool> crateApiP2PInstanceIsEasytierRunning({
+    required String instanceId,
+  }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
@@ -1256,21 +1267,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_bool,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiP2PIsEasytierRunningConstMeta,
+        constMeta: kCrateApiP2PInstanceIsEasytierRunningConstMeta,
         argValues: [instanceId],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiP2PIsEasytierRunningConstMeta =>
+  TaskConstMeta get kCrateApiP2PInstanceIsEasytierRunningConstMeta =>
       const TaskConstMeta(
         debugName: 'is_easytier_running',
         argNames: ['instanceId'],
       );
 
   @override
-  Future<String> crateApiP2PLanNatPickFakeIp() {
+  Future<String> crateApiP2PInstanceLanNatPickFakeIp() {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
@@ -1286,18 +1297,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_String,
           decodeErrorData: sse_decode_String,
         ),
-        constMeta: kCrateApiP2PLanNatPickFakeIpConstMeta,
+        constMeta: kCrateApiP2PInstanceLanNatPickFakeIpConstMeta,
         argValues: [],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiP2PLanNatPickFakeIpConstMeta =>
+  TaskConstMeta get kCrateApiP2PInstanceLanNatPickFakeIpConstMeta =>
       const TaskConstMeta(debugName: 'lan_nat_pick_fake_ip', argNames: []);
 
   @override
-  Future<List<CredentialInfoC>> crateApiP2PListCredentials({
+  Future<List<CredentialInfoC>> crateApiP2PCredentialListCredentials({
     required String instanceId,
   }) {
     return handler.executeNormal(
@@ -1316,17 +1327,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_list_credential_info_c,
           decodeErrorData: sse_decode_String,
         ),
-        constMeta: kCrateApiP2PListCredentialsConstMeta,
+        constMeta: kCrateApiP2PCredentialListCredentialsConstMeta,
         argValues: [instanceId],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiP2PListCredentialsConstMeta => const TaskConstMeta(
-    debugName: 'list_credentials',
-    argNames: ['instanceId'],
-  );
+  TaskConstMeta get kCrateApiP2PCredentialListCredentialsConstMeta =>
+      const TaskConstMeta(
+        debugName: 'list_credentials',
+        argNames: ['instanceId'],
+      );
 
   @override
   Future<List<GameProcessInfo>> crateApiProcessListGameProcesses({
@@ -1364,7 +1376,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
-  Future<int> crateApiP2PMyPeerId({required String instanceId}) {
+  Future<int> crateApiP2PRpcMyPeerId({required String instanceId}) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
@@ -1381,18 +1393,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_u_32,
           decodeErrorData: sse_decode_String,
         ),
-        constMeta: kCrateApiP2PMyPeerIdConstMeta,
+        constMeta: kCrateApiP2PRpcMyPeerIdConstMeta,
         argValues: [instanceId],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiP2PMyPeerIdConstMeta =>
+  TaskConstMeta get kCrateApiP2PRpcMyPeerIdConstMeta =>
       const TaskConstMeta(debugName: 'my_peer_id', argNames: ['instanceId']);
 
   @override
-  Future<PlatformInt64> crateApiP2PPeerPing({
+  Future<PlatformInt64> crateApiP2PRpcPeerPing({
     required String instanceId,
     required int dstPeerId,
     required int timeoutMs,
@@ -1415,14 +1427,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_i_64,
           decodeErrorData: sse_decode_String,
         ),
-        constMeta: kCrateApiP2PPeerPingConstMeta,
+        constMeta: kCrateApiP2PRpcPeerPingConstMeta,
         argValues: [instanceId, dstPeerId, timeoutMs],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiP2PPeerPingConstMeta => const TaskConstMeta(
+  TaskConstMeta get kCrateApiP2PRpcPeerPingConstMeta => const TaskConstMeta(
     debugName: 'peer_ping',
     argNames: ['instanceId', 'dstPeerId', 'timeoutMs'],
   );
@@ -1486,7 +1498,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
-  Future<bool> crateApiP2PRevokeCredential({
+  Future<bool> crateApiP2PCredentialRevokeCredential({
     required String instanceId,
     required String credentialId,
   }) {
@@ -1507,14 +1519,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_bool,
           decodeErrorData: sse_decode_String,
         ),
-        constMeta: kCrateApiP2PRevokeCredentialConstMeta,
+        constMeta: kCrateApiP2PCredentialRevokeCredentialConstMeta,
         argValues: [instanceId, credentialId],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiP2PRevokeCredentialConstMeta =>
+  TaskConstMeta get kCrateApiP2PCredentialRevokeCredentialConstMeta =>
       const TaskConstMeta(
         debugName: 'revoke_credential',
         argNames: ['instanceId', 'credentialId'],
@@ -1556,7 +1568,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
-  Future<void> crateApiP2PSetLanNat({
+  Future<void> crateApiP2PInstanceSetLanNat({
     required String instanceId,
     required String fakeIp,
     required List<int> ports,
@@ -1579,20 +1591,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_unit,
           decodeErrorData: sse_decode_String,
         ),
-        constMeta: kCrateApiP2PSetLanNatConstMeta,
+        constMeta: kCrateApiP2PInstanceSetLanNatConstMeta,
         argValues: [instanceId, fakeIp, ports],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiP2PSetLanNatConstMeta => const TaskConstMeta(
-    debugName: 'set_lan_nat',
-    argNames: ['instanceId', 'fakeIp', 'ports'],
-  );
+  TaskConstMeta get kCrateApiP2PInstanceSetLanNatConstMeta =>
+      const TaskConstMeta(
+        debugName: 'set_lan_nat',
+        argNames: ['instanceId', 'fakeIp', 'ports'],
+      );
 
   @override
-  Future<void> crateApiP2PSetTunFd({
+  Future<void> crateApiP2PTunSetTunFd({
     required String instanceId,
     required int fd,
   }) {
@@ -1613,14 +1626,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_unit,
           decodeErrorData: sse_decode_String,
         ),
-        constMeta: kCrateApiP2PSetTunFdConstMeta,
+        constMeta: kCrateApiP2PTunSetTunFdConstMeta,
         argValues: [instanceId, fd],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiP2PSetTunFdConstMeta => const TaskConstMeta(
+  TaskConstMeta get kCrateApiP2PTunSetTunFdConstMeta => const TaskConstMeta(
     debugName: 'set_tun_fd',
     argNames: ['instanceId', 'fd'],
   );
@@ -1866,7 +1879,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
-  Stream<AppInboundEventC> crateApiP2PSubscribeAppInbound({
+  Stream<AppInboundEventC> crateApiP2PRpcSubscribeAppInbound({
     required String instanceId,
   }) {
     final sink = RustStreamSink<AppInboundEventC>();
@@ -1888,7 +1901,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             decodeSuccessData: sse_decode_unit,
             decodeErrorData: sse_decode_String,
           ),
-          constMeta: kCrateApiP2PSubscribeAppInboundConstMeta,
+          constMeta: kCrateApiP2PRpcSubscribeAppInboundConstMeta,
           argValues: [instanceId, sink],
           apiImpl: this,
         ),
@@ -1897,14 +1910,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     return sink.stream;
   }
 
-  TaskConstMeta get kCrateApiP2PSubscribeAppInboundConstMeta =>
+  TaskConstMeta get kCrateApiP2PRpcSubscribeAppInboundConstMeta =>
       const TaskConstMeta(
         debugName: 'subscribe_app_inbound',
         argNames: ['instanceId', 'sink'],
       );
 
   @override
-  Stream<CoreLogEventC> crateApiP2PSubscribeCoreLogs() {
+  Stream<CoreLogEventC> crateApiP2PLoggingSubscribeCoreLogs() {
     final sink = RustStreamSink<CoreLogEventC>();
     unawaited(
       handler.executeNormal(
@@ -1923,7 +1936,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             decodeSuccessData: sse_decode_unit,
             decodeErrorData: null,
           ),
-          constMeta: kCrateApiP2PSubscribeCoreLogsConstMeta,
+          constMeta: kCrateApiP2PLoggingSubscribeCoreLogsConstMeta,
           argValues: [sink],
           apiImpl: this,
         ),
@@ -1932,7 +1945,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     return sink.stream;
   }
 
-  TaskConstMeta get kCrateApiP2PSubscribeCoreLogsConstMeta =>
+  TaskConstMeta get kCrateApiP2PLoggingSubscribeCoreLogsConstMeta =>
       const TaskConstMeta(debugName: 'subscribe_core_logs', argNames: ['sink']);
 
   RustArcIncrementStrongCountFnType

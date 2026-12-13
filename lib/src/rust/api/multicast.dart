@@ -9,7 +9,7 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 // These functions are ignored because they are not marked as `pub`: `bind_udp_reuse`, `extract_tag`, `is_own_inject_payload`, `is_own_source`, `local_ipv4_set`, `now_unix_ms`, `parse_lan_payload`, `parse_minecraft_motd`
 // These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `LAN_DISCOVERIES`, `LAN_LISTENERS`, `LanGameListener`, `MULTICAST_RT`, `MULTICAST_SENDERS`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `deref`, `deref`, `deref`, `deref`, `initialize`, `initialize`, `initialize`, `initialize`
-// These functions are ignored (category: IgnoreBecauseExplicitAttribute): `create_multicast_sender_with_bind`, `get_multicast_sender_count`, `is_multicast_sender_running`, `new`, `with_bind_addr`
+// These functions are ignored (category: IgnoreBecauseExplicitAttribute): `new`, `with_bind_addr`
 
 /// 创建并启动一个组播发送器
 /// 返回发送器索引，用于后续操作

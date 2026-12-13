@@ -9,7 +9,8 @@ import 'package:astral_game/utils/client_runtime_info.dart';
 import 'package:astral_game/utils/logger.dart';
 import 'package:astral_game/utils/runtime_platform.dart';
 import 'package:astral_game/config/constants.dart';
-import 'package:astral_game/src/rust/api/p2p.dart';
+import 'package:astral_game/src/rust/api/p2p/rpc.dart';
+import 'package:astral_game/src/rust/api/p2p/status.dart';
 
 import 'package:astral_game/data/models/enhanced_node_info.dart';
 import 'package:astral_game/data/models/local_self_nodes.dart';

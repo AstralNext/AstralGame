@@ -48,7 +48,7 @@ import 'package:astral_game/utils/client_runtime_info.dart';
 import 'package:astral_game/utils/logger.dart';
 import 'package:astral_game/utils/ping_util.dart';
 import 'package:astral_game/utils/runtime_platform.dart';
-import 'package:astral_game/src/rust/api/p2p.dart' show subscribeCoreLogs;
+import 'package:astral_game/src/rust/api/p2p/logging.dart' show subscribeCoreLogs;
 import 'package:astral_game/src/rust/frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:get_it/get_it.dart';

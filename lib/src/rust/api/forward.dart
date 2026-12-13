@@ -9,7 +9,7 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 // These functions are ignored because they are not marked as `pub`: `handle_connection`
 // These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `FORWARD_RT`, `FORWARD_SERVERS`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `deref`, `deref`, `initialize`, `initialize`
-// These functions are ignored (category: IgnoreBecauseExplicitAttribute): `get_forward_server_count`, `is_forward_server_running`, `new`
+// These functions are ignored (category: IgnoreBecauseExplicitAttribute): `new`
 
 /// 创建并启动一个端口转发服务器
 /// 返回服务器索引，用于后续操作

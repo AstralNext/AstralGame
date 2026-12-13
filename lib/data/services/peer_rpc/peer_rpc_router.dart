@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:astral_game/utils/logger.dart';
-import 'package:astral_game/src/rust/api/p2p.dart';
+import 'package:astral_game/src/rust/api/p2p/rpc.dart';
 
 import 'peer_rpc_codec.dart';
 import 'peer_rpc_exception.dart';

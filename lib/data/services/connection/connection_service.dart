@@ -22,7 +22,8 @@ import 'package:astral_game/data/state/room_state.dart';
 import 'package:astral_game/utils/logger.dart';
 import 'package:astral_game/utils/room_share.dart';
 import 'package:astral_game/utils/runtime_platform.dart';
-import 'package:astral_game/src/rust/api/p2p.dart';
+import 'package:astral_game/src/rust/api/p2p/instance.dart';
+import 'package:astral_game/src/rust/api/p2p/logging.dart';
 import 'package:signals/signals_core.dart';
 
 /// 连接服务：建房 / 进房（6 位 32 进制短码或离线 Base64）/ 会话，不落盘房间历史。

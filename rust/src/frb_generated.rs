@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.12.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1804770090;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1859511038;
 
 // Section: executor
 
@@ -693,7 +693,7 @@ fn wire__crate__api__magic_wall__add_magic_wall_rule_impl(
         },
     )
 }
-fn wire__crate__api__p2p__app_call_impl(
+fn wire__crate__api__p2p__rpc__app_call_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -726,7 +726,7 @@ fn wire__crate__api__p2p__app_call_impl(
             move |context| async move {
                 transform_result_sse::<_, String>(
                     (move || async move {
-                        let output_ok = crate::api::p2p::app_call(
+                        let output_ok = crate::api::p2p::rpc::app_call(
                             api_instance_id,
                             api_dst_peer_id,
                             api_channel,
@@ -744,7 +744,7 @@ fn wire__crate__api__p2p__app_call_impl(
         },
     )
 }
-fn wire__crate__api__p2p__app_call_reply_impl(
+fn wire__crate__api__p2p__rpc__app_call_reply_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -775,7 +775,7 @@ fn wire__crate__api__p2p__app_call_reply_impl(
             move |context| async move {
                 transform_result_sse::<_, String>(
                     (move || async move {
-                        let output_ok = crate::api::p2p::app_call_reply(
+                        let output_ok = crate::api::p2p::rpc::app_call_reply(
                             api_instance_id,
                             api_token,
                             api_status,
@@ -791,7 +791,7 @@ fn wire__crate__api__p2p__app_call_reply_impl(
         },
     )
 }
-fn wire__crate__api__p2p__app_notify_impl(
+fn wire__crate__api__p2p__rpc__app_notify_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -822,7 +822,7 @@ fn wire__crate__api__p2p__app_notify_impl(
             move |context| async move {
                 transform_result_sse::<_, String>(
                     (move || async move {
-                        let output_ok = crate::api::p2p::app_notify(
+                        let output_ok = crate::api::p2p::rpc::app_notify(
                             api_instance_id,
                             api_dst_peer_id,
                             api_channel,
@@ -838,7 +838,7 @@ fn wire__crate__api__p2p__app_notify_impl(
         },
     )
 }
-fn wire__crate__api__p2p__clear_lan_nat_impl(
+fn wire__crate__api__p2p__instance__clear_lan_nat_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -865,7 +865,8 @@ fn wire__crate__api__p2p__clear_lan_nat_impl(
             move |context| async move {
                 transform_result_sse::<_, String>(
                     (move || async move {
-                        let output_ok = crate::api::p2p::clear_lan_nat(api_instance_id).await?;
+                        let output_ok =
+                            crate::api::p2p::instance::clear_lan_nat(api_instance_id).await?;
                         Ok(output_ok)
                     })()
                     .await,
@@ -874,7 +875,7 @@ fn wire__crate__api__p2p__clear_lan_nat_impl(
         },
     )
 }
-fn wire__crate__api__p2p__close_instance_impl(
+fn wire__crate__api__p2p__instance__close_instance_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -901,7 +902,8 @@ fn wire__crate__api__p2p__close_instance_impl(
             move |context| async move {
                 transform_result_sse::<_, String>(
                     (move || async move {
-                        let output_ok = crate::api::p2p::close_instance(api_instance_id).await?;
+                        let output_ok =
+                            crate::api::p2p::instance::close_instance(api_instance_id).await?;
                         Ok(output_ok)
                     })()
                     .await,
@@ -947,7 +949,7 @@ fn wire__crate__api__forward__create_forward_server_impl(
         },
     )
 }
-fn wire__crate__api__p2p__create_instance_impl(
+fn wire__crate__api__p2p__instance__create_instance_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -975,9 +977,11 @@ fn wire__crate__api__p2p__create_instance_impl(
             move |context| async move {
                 transform_result_sse::<_, String>(
                     (move || async move {
-                        let output_ok =
-                            crate::api::p2p::create_instance(api_config_toml, api_watch_event)
-                                .await?;
+                        let output_ok = crate::api::p2p::instance::create_instance(
+                            api_config_toml,
+                            api_watch_event,
+                        )
+                        .await?;
                         Ok(output_ok)
                     })()
                     .await,
@@ -1027,7 +1031,7 @@ fn wire__crate__api__multicast__create_multicast_sender_impl(
         },
     )
 }
-fn wire__crate__api__p2p__generate_credential_impl(
+fn wire__crate__api__p2p__credential__generate_credential_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -1056,7 +1060,7 @@ fn wire__crate__api__p2p__generate_credential_impl(
             move |context| async move {
                 transform_result_sse::<_, String>(
                     (move || async move {
-                        let output_ok = crate::api::p2p::generate_credential(
+                        let output_ok = crate::api::p2p::credential::generate_credential(
                             api_instance_id,
                             api_ttl_seconds,
                             api_reusable,
@@ -1171,7 +1175,7 @@ fn wire__crate__api__magic_wall__get_magic_wall_status_impl(
         },
     )
 }
-fn wire__crate__api__p2p__get_network_status_impl(
+fn wire__crate__api__p2p__status__get_network_status_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -1199,7 +1203,7 @@ fn wire__crate__api__p2p__get_network_status_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::p2p::get_network_status(api_instance_id).await,
+                            crate::api::p2p::status::get_network_status(api_instance_id).await,
                         )?;
                         Ok(output_ok)
                     })()
@@ -1243,7 +1247,7 @@ fn wire__crate__api__simple__init_app_impl(
         },
     )
 }
-fn wire__crate__api__p2p__is_easytier_running_impl(
+fn wire__crate__api__p2p__instance__is_easytier_running_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -1271,7 +1275,7 @@ fn wire__crate__api__p2p__is_easytier_running_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::p2p::is_easytier_running(api_instance_id).await,
+                            crate::api::p2p::instance::is_easytier_running(api_instance_id).await,
                         )?;
                         Ok(output_ok)
                     })()
@@ -1281,7 +1285,7 @@ fn wire__crate__api__p2p__is_easytier_running_impl(
         },
     )
 }
-fn wire__crate__api__p2p__lan_nat_pick_fake_ip_impl(
+fn wire__crate__api__p2p__instance__lan_nat_pick_fake_ip_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -1306,14 +1310,14 @@ fn wire__crate__api__p2p__lan_nat_pick_fake_ip_impl(
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, String>((move || {
-                    let output_ok = crate::api::p2p::lan_nat_pick_fake_ip()?;
+                    let output_ok = crate::api::p2p::instance::lan_nat_pick_fake_ip()?;
                     Ok(output_ok)
                 })())
             }
         },
     )
 }
-fn wire__crate__api__p2p__list_credentials_impl(
+fn wire__crate__api__p2p__credential__list_credentials_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -1340,7 +1344,8 @@ fn wire__crate__api__p2p__list_credentials_impl(
             move |context| async move {
                 transform_result_sse::<_, String>(
                     (move || async move {
-                        let output_ok = crate::api::p2p::list_credentials(api_instance_id).await?;
+                        let output_ok =
+                            crate::api::p2p::credential::list_credentials(api_instance_id).await?;
                         Ok(output_ok)
                     })()
                     .await,
@@ -1386,7 +1391,7 @@ fn wire__crate__api__process__list_game_processes_impl(
         },
     )
 }
-fn wire__crate__api__p2p__my_peer_id_impl(
+fn wire__crate__api__p2p__rpc__my_peer_id_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -1413,7 +1418,7 @@ fn wire__crate__api__p2p__my_peer_id_impl(
             move |context| async move {
                 transform_result_sse::<_, String>(
                     (move || async move {
-                        let output_ok = crate::api::p2p::my_peer_id(api_instance_id).await?;
+                        let output_ok = crate::api::p2p::rpc::my_peer_id(api_instance_id).await?;
                         Ok(output_ok)
                     })()
                     .await,
@@ -1422,7 +1427,7 @@ fn wire__crate__api__p2p__my_peer_id_impl(
         },
     )
 }
-fn wire__crate__api__p2p__peer_ping_impl(
+fn wire__crate__api__p2p__rpc__peer_ping_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -1451,7 +1456,7 @@ fn wire__crate__api__p2p__peer_ping_impl(
             move |context| async move {
                 transform_result_sse::<_, String>(
                     (move || async move {
-                        let output_ok = crate::api::p2p::peer_ping(
+                        let output_ok = crate::api::p2p::rpc::peer_ping(
                             api_instance_id,
                             api_dst_peer_id,
                             api_timeout_ms,
@@ -1531,7 +1536,7 @@ fn wire__crate__api__magic_wall__remove_magic_wall_rule_impl(
         },
     )
 }
-fn wire__crate__api__p2p__revoke_credential_impl(
+fn wire__crate__api__p2p__credential__revoke_credential_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -1559,9 +1564,11 @@ fn wire__crate__api__p2p__revoke_credential_impl(
             move |context| async move {
                 transform_result_sse::<_, String>(
                     (move || async move {
-                        let output_ok =
-                            crate::api::p2p::revoke_credential(api_instance_id, api_credential_id)
-                                .await?;
+                        let output_ok = crate::api::p2p::credential::revoke_credential(
+                            api_instance_id,
+                            api_credential_id,
+                        )
+                        .await?;
                         Ok(output_ok)
                     })()
                     .await,
@@ -1609,7 +1616,7 @@ fn wire__crate__api__firewall__set_firewall_status_impl(
         },
     )
 }
-fn wire__crate__api__p2p__set_lan_nat_impl(
+fn wire__crate__api__p2p__instance__set_lan_nat_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -1638,9 +1645,12 @@ fn wire__crate__api__p2p__set_lan_nat_impl(
             move |context| async move {
                 transform_result_sse::<_, String>(
                     (move || async move {
-                        let output_ok =
-                            crate::api::p2p::set_lan_nat(api_instance_id, api_fake_ip, api_ports)
-                                .await?;
+                        let output_ok = crate::api::p2p::instance::set_lan_nat(
+                            api_instance_id,
+                            api_fake_ip,
+                            api_ports,
+                        )
+                        .await?;
                         Ok(output_ok)
                     })()
                     .await,
@@ -1649,7 +1659,7 @@ fn wire__crate__api__p2p__set_lan_nat_impl(
         },
     )
 }
-fn wire__crate__api__p2p__set_tun_fd_impl(
+fn wire__crate__api__p2p__tun__set_tun_fd_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -1678,7 +1688,7 @@ fn wire__crate__api__p2p__set_tun_fd_impl(
                 transform_result_sse::<_, String>(
                     (move || async move {
                         let output_ok =
-                            crate::api::p2p::set_tun_fd(api_instance_id, api_fd).await?;
+                            crate::api::p2p::tun::set_tun_fd(api_instance_id, api_fd).await?;
                         Ok(output_ok)
                     })()
                     .await,
@@ -1952,7 +1962,7 @@ fn wire__crate__api__multicast__stop_multicast_sender_impl(
         },
     )
 }
-fn wire__crate__api__p2p__subscribe_app_inbound_impl(
+fn wire__crate__api__p2p__rpc__subscribe_app_inbound_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -1976,7 +1986,7 @@ fn wire__crate__api__p2p__subscribe_app_inbound_impl(
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
             let api_instance_id = <String>::sse_decode(&mut deserializer);
             let api_sink = <StreamSink<
-                crate::api::p2p::AppInboundEventC,
+                crate::api::p2p::rpc::AppInboundEventC,
                 flutter_rust_bridge::for_generated::SseCodec,
             >>::sse_decode(&mut deserializer);
             deserializer.end();
@@ -1984,7 +1994,7 @@ fn wire__crate__api__p2p__subscribe_app_inbound_impl(
                 transform_result_sse::<_, String>(
                     (move || async move {
                         let output_ok =
-                            crate::api::p2p::subscribe_app_inbound(api_instance_id, api_sink)
+                            crate::api::p2p::rpc::subscribe_app_inbound(api_instance_id, api_sink)
                                 .await?;
                         Ok(output_ok)
                     })()
@@ -1994,7 +2004,7 @@ fn wire__crate__api__p2p__subscribe_app_inbound_impl(
         },
     )
 }
-fn wire__crate__api__p2p__subscribe_core_logs_impl(
+fn wire__crate__api__p2p__logging__subscribe_core_logs_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -2017,14 +2027,14 @@ fn wire__crate__api__p2p__subscribe_core_logs_impl(
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
             let api_sink = <StreamSink<
-                crate::api::p2p::CoreLogEventC,
+                crate::api::p2p::logging::CoreLogEventC,
                 flutter_rust_bridge::for_generated::SseCodec,
             >>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, ()>((move || {
                     let output_ok = Result::<_, ()>::Ok({
-                        crate::api::p2p::subscribe_core_logs(api_sink);
+                        crate::api::p2p::logging::subscribe_core_logs(api_sink);
                     })?;
                     Ok(output_ok)
                 })())
@@ -2116,7 +2126,10 @@ impl SseDecode
 }
 
 impl SseDecode
-    for StreamSink<crate::api::p2p::AppInboundEventC, flutter_rust_bridge::for_generated::SseCodec>
+    for StreamSink<
+        crate::api::p2p::rpc::AppInboundEventC,
+        flutter_rust_bridge::for_generated::SseCodec,
+    >
 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -2126,7 +2139,10 @@ impl SseDecode
 }
 
 impl SseDecode
-    for StreamSink<crate::api::p2p::CoreLogEventC, flutter_rust_bridge::for_generated::SseCodec>
+    for StreamSink<
+        crate::api::p2p::logging::CoreLogEventC,
+        flutter_rust_bridge::for_generated::SseCodec,
+    >
 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -2143,13 +2159,13 @@ impl SseDecode for String {
     }
 }
 
-impl SseDecode for crate::api::p2p::AppCallResultC {
+impl SseDecode for crate::api::p2p::rpc::AppCallResultC {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_status = <i32>::sse_decode(deserializer);
         let mut var_errorMsg = <String>::sse_decode(deserializer);
         let mut var_payload = <Vec<u8>>::sse_decode(deserializer);
-        return crate::api::p2p::AppCallResultC {
+        return crate::api::p2p::rpc::AppCallResultC {
             status: var_status,
             error_msg: var_errorMsg,
             payload: var_payload,
@@ -2157,16 +2173,16 @@ impl SseDecode for crate::api::p2p::AppCallResultC {
     }
 }
 
-impl SseDecode for crate::api::p2p::AppInboundEventC {
+impl SseDecode for crate::api::p2p::rpc::AppInboundEventC {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_kind = <crate::api::p2p::AppInboundKindC>::sse_decode(deserializer);
+        let mut var_kind = <crate::api::p2p::rpc::AppInboundKindC>::sse_decode(deserializer);
         let mut var_fromPeerId = <u32>::sse_decode(deserializer);
         let mut var_channel = <String>::sse_decode(deserializer);
         let mut var_requestId = <u64>::sse_decode(deserializer);
         let mut var_token = <u64>::sse_decode(deserializer);
         let mut var_payload = <Vec<u8>>::sse_decode(deserializer);
-        return crate::api::p2p::AppInboundEventC {
+        return crate::api::p2p::rpc::AppInboundEventC {
             kind: var_kind,
             from_peer_id: var_fromPeerId,
             channel: var_channel,
@@ -2177,13 +2193,13 @@ impl SseDecode for crate::api::p2p::AppInboundEventC {
     }
 }
 
-impl SseDecode for crate::api::p2p::AppInboundKindC {
+impl SseDecode for crate::api::p2p::rpc::AppInboundKindC {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut inner = <i32>::sse_decode(deserializer);
         return match inner {
-            0 => crate::api::p2p::AppInboundKindC::Call,
-            1 => crate::api::p2p::AppInboundKindC::Notify,
+            0 => crate::api::p2p::rpc::AppInboundKindC::Call,
+            1 => crate::api::p2p::rpc::AppInboundKindC::Notify,
             _ => unreachable!("Invalid variant for AppInboundKindC: {}", inner),
         };
     }
@@ -2196,19 +2212,19 @@ impl SseDecode for bool {
     }
 }
 
-impl SseDecode for crate::api::p2p::CoreLogEventC {
+impl SseDecode for crate::api::p2p::logging::CoreLogEventC {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_instanceId = <String>::sse_decode(deserializer);
         let mut var_message = <String>::sse_decode(deserializer);
-        return crate::api::p2p::CoreLogEventC {
+        return crate::api::p2p::logging::CoreLogEventC {
             instance_id: var_instanceId,
             message: var_message,
         };
     }
 }
 
-impl SseDecode for crate::api::p2p::CredentialInfoC {
+impl SseDecode for crate::api::p2p::credential::CredentialInfoC {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_credentialId = <String>::sse_decode(deserializer);
@@ -2216,7 +2232,7 @@ impl SseDecode for crate::api::p2p::CredentialInfoC {
         let mut var_allowRelay = <bool>::sse_decode(deserializer);
         let mut var_expiryUnix = <i64>::sse_decode(deserializer);
         let mut var_reusable = <bool>::sse_decode(deserializer);
-        return crate::api::p2p::CredentialInfoC {
+        return crate::api::p2p::credential::CredentialInfoC {
             credential_id: var_credentialId,
             groups: var_groups,
             allow_relay: var_allowRelay,
@@ -2258,13 +2274,13 @@ impl SseDecode for crate::api::process::GameProcessInfo {
     }
 }
 
-impl SseDecode for crate::api::p2p::GeneratedCredentialC {
+impl SseDecode for crate::api::p2p::credential::GeneratedCredentialC {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_credentialId = <String>::sse_decode(deserializer);
         let mut var_credentialSecret = <String>::sse_decode(deserializer);
         let mut var_pubkeyB64 = <String>::sse_decode(deserializer);
-        return crate::api::p2p::GeneratedCredentialC {
+        return crate::api::p2p::credential::GeneratedCredentialC {
             credential_id: var_credentialId,
             credential_secret: var_credentialSecret,
             pubkey_b64: var_pubkeyB64,
@@ -2286,19 +2302,19 @@ impl SseDecode for i64 {
     }
 }
 
-impl SseDecode for crate::api::p2p::KVNetworkStatus {
+impl SseDecode for crate::api::p2p::status::KVNetworkStatus {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_totalNodes = <usize>::sse_decode(deserializer);
-        let mut var_nodes = <Vec<crate::api::p2p::KVNodeInfo>>::sse_decode(deserializer);
-        return crate::api::p2p::KVNetworkStatus {
+        let mut var_nodes = <Vec<crate::api::p2p::status::KVNodeInfo>>::sse_decode(deserializer);
+        return crate::api::p2p::status::KVNetworkStatus {
             total_nodes: var_totalNodes,
             nodes: var_nodes,
         };
     }
 }
 
-impl SseDecode for crate::api::p2p::KVNodeConnectionStats {
+impl SseDecode for crate::api::p2p::status::KVNodeConnectionStats {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_connType = <String>::sse_decode(deserializer);
@@ -2306,7 +2322,7 @@ impl SseDecode for crate::api::p2p::KVNodeConnectionStats {
         let mut var_txBytes = <u64>::sse_decode(deserializer);
         let mut var_rxPackets = <u64>::sse_decode(deserializer);
         let mut var_txPackets = <u64>::sse_decode(deserializer);
-        return crate::api::p2p::KVNodeConnectionStats {
+        return crate::api::p2p::status::KVNodeConnectionStats {
             conn_type: var_connType,
             rx_bytes: var_rxBytes,
             tx_bytes: var_txBytes,
@@ -2316,7 +2332,7 @@ impl SseDecode for crate::api::p2p::KVNodeConnectionStats {
     }
 }
 
-impl SseDecode for crate::api::p2p::KVNodeInfo {
+impl SseDecode for crate::api::p2p::status::KVNodeInfo {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_peerId = <u32>::sse_decode(deserializer);
@@ -2325,10 +2341,10 @@ impl SseDecode for crate::api::p2p::KVNodeInfo {
         let mut var_ipv6 = <String>::sse_decode(deserializer);
         let mut var_latencyMs = <f64>::sse_decode(deserializer);
         let mut var_nat = <String>::sse_decode(deserializer);
-        let mut var_hops = <Vec<crate::api::p2p::NodeHopStats>>::sse_decode(deserializer);
+        let mut var_hops = <Vec<crate::api::p2p::status::NodeHopStats>>::sse_decode(deserializer);
         let mut var_lossRate = <f32>::sse_decode(deserializer);
         let mut var_connections =
-            <Vec<crate::api::p2p::KVNodeConnectionStats>>::sse_decode(deserializer);
+            <Vec<crate::api::p2p::status::KVNodeConnectionStats>>::sse_decode(deserializer);
         let mut var_tunnelProto = <String>::sse_decode(deserializer);
         let mut var_connType = <String>::sse_decode(deserializer);
         let mut var_rxBytes = <u64>::sse_decode(deserializer);
@@ -2337,7 +2353,7 @@ impl SseDecode for crate::api::p2p::KVNodeInfo {
         let mut var_cost = <i32>::sse_decode(deserializer);
         let mut var_remoteStaticPubkeyB64 = <String>::sse_decode(deserializer);
         let mut var_isCredentialPeer = <bool>::sse_decode(deserializer);
-        return crate::api::p2p::KVNodeInfo {
+        return crate::api::p2p::status::KVNodeInfo {
             peer_id: var_peerId,
             hostname: var_hostname,
             ipv4: var_ipv4,
@@ -2389,13 +2405,15 @@ impl SseDecode for Vec<String> {
     }
 }
 
-impl SseDecode for Vec<crate::api::p2p::CredentialInfoC> {
+impl SseDecode for Vec<crate::api::p2p::credential::CredentialInfoC> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::p2p::CredentialInfoC>::sse_decode(deserializer));
+            ans_.push(<crate::api::p2p::credential::CredentialInfoC>::sse_decode(
+                deserializer,
+            ));
         }
         return ans_;
     }
@@ -2415,27 +2433,27 @@ impl SseDecode for Vec<crate::api::process::GameProcessInfo> {
     }
 }
 
-impl SseDecode for Vec<crate::api::p2p::KVNodeConnectionStats> {
+impl SseDecode for Vec<crate::api::p2p::status::KVNodeConnectionStats> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::p2p::KVNodeConnectionStats>::sse_decode(
-                deserializer,
-            ));
+            ans_.push(<crate::api::p2p::status::KVNodeConnectionStats>::sse_decode(deserializer));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::p2p::KVNodeInfo> {
+impl SseDecode for Vec<crate::api::p2p::status::KVNodeInfo> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::p2p::KVNodeInfo>::sse_decode(deserializer));
+            ans_.push(<crate::api::p2p::status::KVNodeInfo>::sse_decode(
+                deserializer,
+            ));
         }
         return ans_;
     }
@@ -2455,13 +2473,15 @@ impl SseDecode for Vec<crate::api::multicast::LanGameDiscovery> {
     }
 }
 
-impl SseDecode for Vec<crate::api::p2p::NodeHopStats> {
+impl SseDecode for Vec<crate::api::p2p::status::NodeHopStats> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::p2p::NodeHopStats>::sse_decode(deserializer));
+            ans_.push(<crate::api::p2p::status::NodeHopStats>::sse_decode(
+                deserializer,
+            ));
         }
         return ans_;
     }
@@ -2539,7 +2559,7 @@ impl SseDecode for crate::api::magic_wall::MagicWallStatus {
     }
 }
 
-impl SseDecode for crate::api::p2p::NodeHopStats {
+impl SseDecode for crate::api::p2p::status::NodeHopStats {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_peerId = <u32>::sse_decode(deserializer);
@@ -2547,7 +2567,7 @@ impl SseDecode for crate::api::p2p::NodeHopStats {
         let mut var_latencyMs = <f64>::sse_decode(deserializer);
         let mut var_packetLoss = <f32>::sse_decode(deserializer);
         let mut var_nodeName = <String>::sse_decode(deserializer);
-        return crate::api::p2p::NodeHopStats {
+        return crate::api::p2p::status::NodeHopStats {
             peer_id: var_peerId,
             target_ip: var_targetIp,
             latency_ms: var_latencyMs,
@@ -2689,22 +2709,33 @@ fn pde_ffi_dispatcher_primary_impl(
             rust_vec_len,
             data_len,
         ),
-        14 => wire__crate__api__p2p__app_call_impl(port, ptr, rust_vec_len, data_len),
-        15 => wire__crate__api__p2p__app_call_reply_impl(port, ptr, rust_vec_len, data_len),
-        16 => wire__crate__api__p2p__app_notify_impl(port, ptr, rust_vec_len, data_len),
-        17 => wire__crate__api__p2p__clear_lan_nat_impl(port, ptr, rust_vec_len, data_len),
-        18 => wire__crate__api__p2p__close_instance_impl(port, ptr, rust_vec_len, data_len),
+        14 => wire__crate__api__p2p__rpc__app_call_impl(port, ptr, rust_vec_len, data_len),
+        15 => wire__crate__api__p2p__rpc__app_call_reply_impl(port, ptr, rust_vec_len, data_len),
+        16 => wire__crate__api__p2p__rpc__app_notify_impl(port, ptr, rust_vec_len, data_len),
+        17 => {
+            wire__crate__api__p2p__instance__clear_lan_nat_impl(port, ptr, rust_vec_len, data_len)
+        }
+        18 => {
+            wire__crate__api__p2p__instance__close_instance_impl(port, ptr, rust_vec_len, data_len)
+        }
         19 => {
             wire__crate__api__forward__create_forward_server_impl(port, ptr, rust_vec_len, data_len)
         }
-        20 => wire__crate__api__p2p__create_instance_impl(port, ptr, rust_vec_len, data_len),
+        20 => {
+            wire__crate__api__p2p__instance__create_instance_impl(port, ptr, rust_vec_len, data_len)
+        }
         21 => wire__crate__api__multicast__create_multicast_sender_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        22 => wire__crate__api__p2p__generate_credential_impl(port, ptr, rust_vec_len, data_len),
+        22 => wire__crate__api__p2p__credential__generate_credential_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
         23 => {
             wire__crate__api__firewall__get_firewall_status_impl(port, ptr, rust_vec_len, data_len)
         }
@@ -2720,16 +2751,36 @@ fn pde_ffi_dispatcher_primary_impl(
             rust_vec_len,
             data_len,
         ),
-        26 => wire__crate__api__p2p__get_network_status_impl(port, ptr, rust_vec_len, data_len),
+        26 => wire__crate__api__p2p__status__get_network_status_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
         27 => wire__crate__api__simple__init_app_impl(port, ptr, rust_vec_len, data_len),
-        28 => wire__crate__api__p2p__is_easytier_running_impl(port, ptr, rust_vec_len, data_len),
-        29 => wire__crate__api__p2p__lan_nat_pick_fake_ip_impl(port, ptr, rust_vec_len, data_len),
-        30 => wire__crate__api__p2p__list_credentials_impl(port, ptr, rust_vec_len, data_len),
+        28 => wire__crate__api__p2p__instance__is_easytier_running_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        29 => wire__crate__api__p2p__instance__lan_nat_pick_fake_ip_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        30 => wire__crate__api__p2p__credential__list_credentials_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
         31 => {
             wire__crate__api__process__list_game_processes_impl(port, ptr, rust_vec_len, data_len)
         }
-        32 => wire__crate__api__p2p__my_peer_id_impl(port, ptr, rust_vec_len, data_len),
-        33 => wire__crate__api__p2p__peer_ping_impl(port, ptr, rust_vec_len, data_len),
+        32 => wire__crate__api__p2p__rpc__my_peer_id_impl(port, ptr, rust_vec_len, data_len),
+        33 => wire__crate__api__p2p__rpc__peer_ping_impl(port, ptr, rust_vec_len, data_len),
         34 => wire__crate__api__multicast__poll_lan_game_discoveries_impl(
             port,
             ptr,
@@ -2742,12 +2793,17 @@ fn pde_ffi_dispatcher_primary_impl(
             rust_vec_len,
             data_len,
         ),
-        36 => wire__crate__api__p2p__revoke_credential_impl(port, ptr, rust_vec_len, data_len),
+        36 => wire__crate__api__p2p__credential__revoke_credential_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
         37 => {
             wire__crate__api__firewall__set_firewall_status_impl(port, ptr, rust_vec_len, data_len)
         }
-        38 => wire__crate__api__p2p__set_lan_nat_impl(port, ptr, rust_vec_len, data_len),
-        39 => wire__crate__api__p2p__set_tun_fd_impl(port, ptr, rust_vec_len, data_len),
+        38 => wire__crate__api__p2p__instance__set_lan_nat_impl(port, ptr, rust_vec_len, data_len),
+        39 => wire__crate__api__p2p__tun__set_tun_fd_impl(port, ptr, rust_vec_len, data_len),
         40 => {
             wire__crate__api__magic_wall__start_magic_wall_impl(port, ptr, rust_vec_len, data_len)
         }
@@ -2785,8 +2841,18 @@ fn pde_ffi_dispatcher_primary_impl(
             rust_vec_len,
             data_len,
         ),
-        48 => wire__crate__api__p2p__subscribe_app_inbound_impl(port, ptr, rust_vec_len, data_len),
-        49 => wire__crate__api__p2p__subscribe_core_logs_impl(port, ptr, rust_vec_len, data_len),
+        48 => wire__crate__api__p2p__rpc__subscribe_app_inbound_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        49 => wire__crate__api__p2p__logging__subscribe_core_logs_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
         _ => unreachable!(),
     }
 }
@@ -2861,7 +2927,7 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<ServerStats>> for ServerStats 
 }
 
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::p2p::AppCallResultC {
+impl flutter_rust_bridge::IntoDart for crate::api::p2p::rpc::AppCallResultC {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.status.into_into_dart().into_dart(),
@@ -2872,18 +2938,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::p2p::AppCallResultC {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::p2p::AppCallResultC
+    for crate::api::p2p::rpc::AppCallResultC
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::p2p::AppCallResultC>
-    for crate::api::p2p::AppCallResultC
+impl flutter_rust_bridge::IntoIntoDart<crate::api::p2p::rpc::AppCallResultC>
+    for crate::api::p2p::rpc::AppCallResultC
 {
-    fn into_into_dart(self) -> crate::api::p2p::AppCallResultC {
+    fn into_into_dart(self) -> crate::api::p2p::rpc::AppCallResultC {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::p2p::AppInboundEventC {
+impl flutter_rust_bridge::IntoDart for crate::api::p2p::rpc::AppInboundEventC {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.kind.into_into_dart().into_dart(),
@@ -2897,18 +2963,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::p2p::AppInboundEventC {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::p2p::AppInboundEventC
+    for crate::api::p2p::rpc::AppInboundEventC
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::p2p::AppInboundEventC>
-    for crate::api::p2p::AppInboundEventC
+impl flutter_rust_bridge::IntoIntoDart<crate::api::p2p::rpc::AppInboundEventC>
+    for crate::api::p2p::rpc::AppInboundEventC
 {
-    fn into_into_dart(self) -> crate::api::p2p::AppInboundEventC {
+    fn into_into_dart(self) -> crate::api::p2p::rpc::AppInboundEventC {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::p2p::AppInboundKindC {
+impl flutter_rust_bridge::IntoDart for crate::api::p2p::rpc::AppInboundKindC {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         match self {
             Self::Call => 0.into_dart(),
@@ -2918,18 +2984,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::p2p::AppInboundKindC {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::p2p::AppInboundKindC
+    for crate::api::p2p::rpc::AppInboundKindC
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::p2p::AppInboundKindC>
-    for crate::api::p2p::AppInboundKindC
+impl flutter_rust_bridge::IntoIntoDart<crate::api::p2p::rpc::AppInboundKindC>
+    for crate::api::p2p::rpc::AppInboundKindC
 {
-    fn into_into_dart(self) -> crate::api::p2p::AppInboundKindC {
+    fn into_into_dart(self) -> crate::api::p2p::rpc::AppInboundKindC {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::p2p::CoreLogEventC {
+impl flutter_rust_bridge::IntoDart for crate::api::p2p::logging::CoreLogEventC {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.instance_id.into_into_dart().into_dart(),
@@ -2939,18 +3005,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::p2p::CoreLogEventC {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::p2p::CoreLogEventC
+    for crate::api::p2p::logging::CoreLogEventC
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::p2p::CoreLogEventC>
-    for crate::api::p2p::CoreLogEventC
+impl flutter_rust_bridge::IntoIntoDart<crate::api::p2p::logging::CoreLogEventC>
+    for crate::api::p2p::logging::CoreLogEventC
 {
-    fn into_into_dart(self) -> crate::api::p2p::CoreLogEventC {
+    fn into_into_dart(self) -> crate::api::p2p::logging::CoreLogEventC {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::p2p::CredentialInfoC {
+impl flutter_rust_bridge::IntoDart for crate::api::p2p::credential::CredentialInfoC {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.credential_id.into_into_dart().into_dart(),
@@ -2963,13 +3029,13 @@ impl flutter_rust_bridge::IntoDart for crate::api::p2p::CredentialInfoC {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::p2p::CredentialInfoC
+    for crate::api::p2p::credential::CredentialInfoC
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::p2p::CredentialInfoC>
-    for crate::api::p2p::CredentialInfoC
+impl flutter_rust_bridge::IntoIntoDart<crate::api::p2p::credential::CredentialInfoC>
+    for crate::api::p2p::credential::CredentialInfoC
 {
-    fn into_into_dart(self) -> crate::api::p2p::CredentialInfoC {
+    fn into_into_dart(self) -> crate::api::p2p::credential::CredentialInfoC {
         self
     }
 }
@@ -2998,7 +3064,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::process::GameProcessInfo>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::p2p::GeneratedCredentialC {
+impl flutter_rust_bridge::IntoDart for crate::api::p2p::credential::GeneratedCredentialC {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.credential_id.into_into_dart().into_dart(),
@@ -3009,18 +3075,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::p2p::GeneratedCredentialC {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::p2p::GeneratedCredentialC
+    for crate::api::p2p::credential::GeneratedCredentialC
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::p2p::GeneratedCredentialC>
-    for crate::api::p2p::GeneratedCredentialC
+impl flutter_rust_bridge::IntoIntoDart<crate::api::p2p::credential::GeneratedCredentialC>
+    for crate::api::p2p::credential::GeneratedCredentialC
 {
-    fn into_into_dart(self) -> crate::api::p2p::GeneratedCredentialC {
+    fn into_into_dart(self) -> crate::api::p2p::credential::GeneratedCredentialC {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::p2p::KVNetworkStatus {
+impl flutter_rust_bridge::IntoDart for crate::api::p2p::status::KVNetworkStatus {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.total_nodes.into_into_dart().into_dart(),
@@ -3030,18 +3096,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::p2p::KVNetworkStatus {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::p2p::KVNetworkStatus
+    for crate::api::p2p::status::KVNetworkStatus
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::p2p::KVNetworkStatus>
-    for crate::api::p2p::KVNetworkStatus
+impl flutter_rust_bridge::IntoIntoDart<crate::api::p2p::status::KVNetworkStatus>
+    for crate::api::p2p::status::KVNetworkStatus
 {
-    fn into_into_dart(self) -> crate::api::p2p::KVNetworkStatus {
+    fn into_into_dart(self) -> crate::api::p2p::status::KVNetworkStatus {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::p2p::KVNodeConnectionStats {
+impl flutter_rust_bridge::IntoDart for crate::api::p2p::status::KVNodeConnectionStats {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.conn_type.into_into_dart().into_dart(),
@@ -3054,18 +3120,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::p2p::KVNodeConnectionStats {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::p2p::KVNodeConnectionStats
+    for crate::api::p2p::status::KVNodeConnectionStats
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::p2p::KVNodeConnectionStats>
-    for crate::api::p2p::KVNodeConnectionStats
+impl flutter_rust_bridge::IntoIntoDart<crate::api::p2p::status::KVNodeConnectionStats>
+    for crate::api::p2p::status::KVNodeConnectionStats
 {
-    fn into_into_dart(self) -> crate::api::p2p::KVNodeConnectionStats {
+    fn into_into_dart(self) -> crate::api::p2p::status::KVNodeConnectionStats {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::p2p::KVNodeInfo {
+impl flutter_rust_bridge::IntoDart for crate::api::p2p::status::KVNodeInfo {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.peer_id.into_into_dart().into_dart(),
@@ -3089,11 +3155,14 @@ impl flutter_rust_bridge::IntoDart for crate::api::p2p::KVNodeInfo {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::p2p::KVNodeInfo {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::p2p::KVNodeInfo>
-    for crate::api::p2p::KVNodeInfo
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::p2p::status::KVNodeInfo
 {
-    fn into_into_dart(self) -> crate::api::p2p::KVNodeInfo {
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::p2p::status::KVNodeInfo>
+    for crate::api::p2p::status::KVNodeInfo
+{
+    fn into_into_dart(self) -> crate::api::p2p::status::KVNodeInfo {
         self
     }
 }
@@ -3176,7 +3245,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::magic_wall::MagicWallStatus>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::p2p::NodeHopStats {
+impl flutter_rust_bridge::IntoDart for crate::api::p2p::status::NodeHopStats {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.peer_id.into_into_dart().into_dart(),
@@ -3188,11 +3257,14 @@ impl flutter_rust_bridge::IntoDart for crate::api::p2p::NodeHopStats {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::p2p::NodeHopStats {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::p2p::NodeHopStats>
-    for crate::api::p2p::NodeHopStats
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::p2p::status::NodeHopStats
 {
-    fn into_into_dart(self) -> crate::api::p2p::NodeHopStats {
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::p2p::status::NodeHopStats>
+    for crate::api::p2p::status::NodeHopStats
+{
+    fn into_into_dart(self) -> crate::api::p2p::status::NodeHopStats {
         self
     }
 }
@@ -3259,7 +3331,10 @@ impl SseEncode
 }
 
 impl SseEncode
-    for StreamSink<crate::api::p2p::AppInboundEventC, flutter_rust_bridge::for_generated::SseCodec>
+    for StreamSink<
+        crate::api::p2p::rpc::AppInboundEventC,
+        flutter_rust_bridge::for_generated::SseCodec,
+    >
 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -3268,7 +3343,10 @@ impl SseEncode
 }
 
 impl SseEncode
-    for StreamSink<crate::api::p2p::CoreLogEventC, flutter_rust_bridge::for_generated::SseCodec>
+    for StreamSink<
+        crate::api::p2p::logging::CoreLogEventC,
+        flutter_rust_bridge::for_generated::SseCodec,
+    >
 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -3283,7 +3361,7 @@ impl SseEncode for String {
     }
 }
 
-impl SseEncode for crate::api::p2p::AppCallResultC {
+impl SseEncode for crate::api::p2p::rpc::AppCallResultC {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.status, serializer);
@@ -3292,10 +3370,10 @@ impl SseEncode for crate::api::p2p::AppCallResultC {
     }
 }
 
-impl SseEncode for crate::api::p2p::AppInboundEventC {
+impl SseEncode for crate::api::p2p::rpc::AppInboundEventC {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <crate::api::p2p::AppInboundKindC>::sse_encode(self.kind, serializer);
+        <crate::api::p2p::rpc::AppInboundKindC>::sse_encode(self.kind, serializer);
         <u32>::sse_encode(self.from_peer_id, serializer);
         <String>::sse_encode(self.channel, serializer);
         <u64>::sse_encode(self.request_id, serializer);
@@ -3304,13 +3382,13 @@ impl SseEncode for crate::api::p2p::AppInboundEventC {
     }
 }
 
-impl SseEncode for crate::api::p2p::AppInboundKindC {
+impl SseEncode for crate::api::p2p::rpc::AppInboundKindC {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(
             match self {
-                crate::api::p2p::AppInboundKindC::Call => 0,
-                crate::api::p2p::AppInboundKindC::Notify => 1,
+                crate::api::p2p::rpc::AppInboundKindC::Call => 0,
+                crate::api::p2p::rpc::AppInboundKindC::Notify => 1,
                 _ => {
                     unimplemented!("");
                 }
@@ -3327,7 +3405,7 @@ impl SseEncode for bool {
     }
 }
 
-impl SseEncode for crate::api::p2p::CoreLogEventC {
+impl SseEncode for crate::api::p2p::logging::CoreLogEventC {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.instance_id, serializer);
@@ -3335,7 +3413,7 @@ impl SseEncode for crate::api::p2p::CoreLogEventC {
     }
 }
 
-impl SseEncode for crate::api::p2p::CredentialInfoC {
+impl SseEncode for crate::api::p2p::credential::CredentialInfoC {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.credential_id, serializer);
@@ -3371,7 +3449,7 @@ impl SseEncode for crate::api::process::GameProcessInfo {
     }
 }
 
-impl SseEncode for crate::api::p2p::GeneratedCredentialC {
+impl SseEncode for crate::api::p2p::credential::GeneratedCredentialC {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.credential_id, serializer);
@@ -3394,15 +3472,15 @@ impl SseEncode for i64 {
     }
 }
 
-impl SseEncode for crate::api::p2p::KVNetworkStatus {
+impl SseEncode for crate::api::p2p::status::KVNetworkStatus {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <usize>::sse_encode(self.total_nodes, serializer);
-        <Vec<crate::api::p2p::KVNodeInfo>>::sse_encode(self.nodes, serializer);
+        <Vec<crate::api::p2p::status::KVNodeInfo>>::sse_encode(self.nodes, serializer);
     }
 }
 
-impl SseEncode for crate::api::p2p::KVNodeConnectionStats {
+impl SseEncode for crate::api::p2p::status::KVNodeConnectionStats {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.conn_type, serializer);
@@ -3413,7 +3491,7 @@ impl SseEncode for crate::api::p2p::KVNodeConnectionStats {
     }
 }
 
-impl SseEncode for crate::api::p2p::KVNodeInfo {
+impl SseEncode for crate::api::p2p::status::KVNodeInfo {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <u32>::sse_encode(self.peer_id, serializer);
@@ -3422,9 +3500,12 @@ impl SseEncode for crate::api::p2p::KVNodeInfo {
         <String>::sse_encode(self.ipv6, serializer);
         <f64>::sse_encode(self.latency_ms, serializer);
         <String>::sse_encode(self.nat, serializer);
-        <Vec<crate::api::p2p::NodeHopStats>>::sse_encode(self.hops, serializer);
+        <Vec<crate::api::p2p::status::NodeHopStats>>::sse_encode(self.hops, serializer);
         <f32>::sse_encode(self.loss_rate, serializer);
-        <Vec<crate::api::p2p::KVNodeConnectionStats>>::sse_encode(self.connections, serializer);
+        <Vec<crate::api::p2p::status::KVNodeConnectionStats>>::sse_encode(
+            self.connections,
+            serializer,
+        );
         <String>::sse_encode(self.tunnel_proto, serializer);
         <String>::sse_encode(self.conn_type, serializer);
         <u64>::sse_encode(self.rx_bytes, serializer);
@@ -3457,12 +3538,12 @@ impl SseEncode for Vec<String> {
     }
 }
 
-impl SseEncode for Vec<crate::api::p2p::CredentialInfoC> {
+impl SseEncode for Vec<crate::api::p2p::credential::CredentialInfoC> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::p2p::CredentialInfoC>::sse_encode(item, serializer);
+            <crate::api::p2p::credential::CredentialInfoC>::sse_encode(item, serializer);
         }
     }
 }
@@ -3477,22 +3558,22 @@ impl SseEncode for Vec<crate::api::process::GameProcessInfo> {
     }
 }
 
-impl SseEncode for Vec<crate::api::p2p::KVNodeConnectionStats> {
+impl SseEncode for Vec<crate::api::p2p::status::KVNodeConnectionStats> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::p2p::KVNodeConnectionStats>::sse_encode(item, serializer);
+            <crate::api::p2p::status::KVNodeConnectionStats>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::p2p::KVNodeInfo> {
+impl SseEncode for Vec<crate::api::p2p::status::KVNodeInfo> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::p2p::KVNodeInfo>::sse_encode(item, serializer);
+            <crate::api::p2p::status::KVNodeInfo>::sse_encode(item, serializer);
         }
     }
 }
@@ -3507,12 +3588,12 @@ impl SseEncode for Vec<crate::api::multicast::LanGameDiscovery> {
     }
 }
 
-impl SseEncode for Vec<crate::api::p2p::NodeHopStats> {
+impl SseEncode for Vec<crate::api::p2p::status::NodeHopStats> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::p2p::NodeHopStats>::sse_encode(item, serializer);
+            <crate::api::p2p::status::NodeHopStats>::sse_encode(item, serializer);
         }
     }
 }
@@ -3565,7 +3646,7 @@ impl SseEncode for crate::api::magic_wall::MagicWallStatus {
     }
 }
 
-impl SseEncode for crate::api::p2p::NodeHopStats {
+impl SseEncode for crate::api::p2p::status::NodeHopStats {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <u32>::sse_encode(self.peer_id, serializer);
