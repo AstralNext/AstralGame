@@ -100,6 +100,15 @@ jobs:
       - name: 📥 Checkout code
         uses: actions/checkout@v5
 
+      # windows-2022 镜像不再自带 unzip，而 flutter-action 的 setup.sh 依赖它解压 SDK。
+      - name: 📥 Ensure unzip (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if (-not (Get-Command unzip -ErrorAction SilentlyContinue)) {
+            choco install unzip -y --no-progress
+          }
+
       - name: 🐦 Setup Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -263,6 +272,15 @@ jobs:
             libayatana-appindicator3-dev \
             libnotify-dev \
             fontconfig
+
+      # windows-2022 镜像不再自带 unzip，而 flutter-action 的 setup.sh 依赖它解压 SDK。
+      - name: 📥 Ensure unzip (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if (-not (Get-Command unzip -ErrorAction SilentlyContinue)) {
+            choco install unzip -y --no-progress
+          }
 
       - name: 🐦 Setup Flutter
         uses: subosito/flutter-action@v2
