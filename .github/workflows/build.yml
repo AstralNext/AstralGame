@@ -122,9 +122,11 @@ jobs:
           components: clippy, rustfmt
 
       # flutter_rust_bridge_codegen 内部用 cargo-expand，需要 nightly（-Zunpretty=expanded）。
-      # 装 nightly 但不切默认；codegen 用 cargo +nightly 包装调用。
+      # 装 nightly + rustfmt 组件（codegen 会用 rustfmt 格式化生成的 Rust 输出）。
       - name: 🦀 Setup nightly toolchain (for FRB codegen)
         uses: dtolnay/rust-toolchain@nightly
+        with:
+          components: rustfmt
 
       # clippy/check 需要编译 easytier 等依赖，其 build script 依赖 protoc。
       - name: 📥 Install protoc
