@@ -243,15 +243,23 @@ class _ShellState extends State<Shell> with WindowListener, TrayListener {
         fallbackAssetPath: 'assets/logo.png',
         outputFileName: 'astral_game_tray_icon_bw',
       );
+      await _trayManager.setIcon(iconPath);
+    } else if (RuntimePlatform.isMacOS) {
+      iconPath = await _ensureTrayIconFile(
+        preferredAssetPath: 'assets/tray_icon_macos.png',
+        fallbackAssetPath: 'assets/logo.png',
+        outputFileName: 'astral_game_tray_icon_macos',
+      );
+      await _trayManager.setIcon(iconPath, isTemplate: true);
     } else {
       iconPath = await _ensureTrayIconFile(
         preferredAssetPath: 'assets/logo.png',
         fallbackAssetPath: 'assets/logo.png',
         outputFileName: 'astral_game_tray_icon_bw',
       );
+      await _trayManager.setIcon(iconPath);
     }
 
-    await _trayManager.setIcon(iconPath);
     if (!RuntimePlatform.isLinux) {
       await _trayManager.setToolTip('Astral Game');
     }
@@ -278,6 +286,8 @@ class _ShellState extends State<Shell> with WindowListener, TrayListener {
       final file = File(
         '${tmpDir.path}${Platform.pathSeparator}$outputFileName$ext',
       );
+      // macOS 以 root 提权运行时 /var/root/Library/Caches/<bundleId> 可能尚不存在。
+      await file.parent.create(recursive: true);
       await file.writeAsBytes(bytes.buffer.asUint8List(), flush: true);
       return file.path;
     }
