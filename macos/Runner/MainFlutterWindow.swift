@@ -8,6 +8,12 @@ class MainFlutterWindow: NSWindow {
     self.contentViewController = flutterViewController
     self.setFrame(windowFrame, display: true)
 
+    self.titleVisibility = .hidden
+    self.titlebarAppearsTransparent = true
+    self.styleMask.insert(.fullSizeContentView)
+    self.isMovableByWindowBackground = false
+    self.minSize = NSSize(width: 720, height: 480)
+
     RegisterGeneratedPlugins(registry: flutterViewController)
 
     super.awakeFromNib()

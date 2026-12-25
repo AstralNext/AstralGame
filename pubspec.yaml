@@ -84,6 +84,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/logo.png
+    - assets/tray_icon_macos.png
     - assets/icon.ico
     # 只打包规则；游戏图标/封面走远程并缓存到本地，不占安装包体积。
     - assets/games/
