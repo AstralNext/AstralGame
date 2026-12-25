@@ -74,7 +74,7 @@ class ConnectionService {
 
   static const String _desktopTunFailureMessage =
       '虚拟网卡（TUN）创建失败，无法建立联机网络。请检查网络权限后重试：'
-      'Windows 请以管理员身份运行，Linux 请确认已授予网络能力。';
+      'Windows 请以管理员身份运行，macOS 请允许管理员授权，Linux 请确认已授予网络能力。';
 
   /// 是否正在建立连接；由 [RoomState.connection] 派生，不再是独立状态。
   late final isConnecting = computed<bool>(
@@ -108,11 +108,22 @@ class ConnectionService {
   /// 当前仍通过字符串特征匹配做分类（Rust 侧返回的是错误消息字符串），
   /// 但集中在此处，便于后续换成结构化错误码后单点升级。
   Object _translateConnectionError(Object e) {
-    if (!RuntimePlatform.isWindows) return e;
+    if (!RuntimePlatform.isWindows && !RuntimePlatform.isMacOS) return e;
     final msg = e.toString().toLowerCase();
-    const tunKeywords = {'tun', 'wintun', 'access is denied', 'privilege'};
+    const tunKeywords = {
+      'tun',
+      'utun',
+      'wintun',
+      'access is denied',
+      'permission denied',
+      'operation not permitted',
+      'privilege',
+    };
     final hit = tunKeywords.any(msg.contains);
     if (hit) {
+      if (RuntimePlatform.isMacOS) {
+        return StateError('虚拟网卡（utun）创建失败，请重启 Astral Game 并允许管理员授权');
+      }
       return StateError('虚拟网卡启动失败，请以管理员身份重新运行 Astral Game');
     }
     return e;

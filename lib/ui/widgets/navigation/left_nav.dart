@@ -7,7 +7,9 @@ import 'package:astral_game/ui/widgets/avatar_widget.dart';
 import 'package:astral_game/ui/widgets/glass_capsule.dart';
 import 'package:astral_game/ui/widgets/navigation/liquid_nav.dart';
 import 'package:astral_game/ui/widgets/navigation/navigation_item.dart';
+import 'package:astral_game/utils/runtime_platform.dart';
 import 'package:flutter/material.dart';
+import 'package:window_manager/window_manager.dart';
 
 /// 宽屏侧栏：纵向悬浮玻璃胶囊导航 + 顶部品牌、底部头像。
 ///
@@ -60,6 +62,9 @@ class _LeftNavState extends State<LeftNav> with TickerProviderStateMixin {
 
   /// 顶部品牌与底部头像各占的高度，两者相等胶囊才会正好居中。
   static const _cornerBlockHeight = 84.0;
+
+  /// macOS 左上角原生红黄绿窗口按钮预留高度，避免品牌标志被遮挡。
+  static const _macTrafficLightInset = 32.0;
 
   /// 指示器被拉长的最大比例（位于两项正中间时）。
   static const _maxStretch = 0.30;
@@ -115,11 +120,27 @@ class _LeftNavState extends State<LeftNav> with TickerProviderStateMixin {
         padding: const EdgeInsets.symmetric(horizontal: _capsuleInset),
         child: Column(
           children: [
+            // macOS 顶部让出原生红黄绿按钮区域，并允许拖拽窗口。
+            if (RuntimePlatform.isMacOS)
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onPanStart: (_) => windowManager.startDragging(),
+                child: const SizedBox(
+                  width: double.infinity,
+                  height: _macTrafficLightInset,
+                ),
+              ),
             // 品牌与头像各自占同一高度并水平居中，胶囊正好落在两者正中，
             // 三者共用一条中心线。
-            const SizedBox(
+            SizedBox(
               height: _cornerBlockHeight,
-              child: Center(child: _BrandBadge()),
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onPanStart: RuntimePlatform.isDesktop
+                    ? (_) => windowManager.startDragging()
+                    : null,
+                child: const Center(child: _BrandBadge()),
+              ),
             ),
             Expanded(
               child: Center(
