@@ -570,18 +570,20 @@ class _BookmarksPageState extends State<BookmarksPage> {
   Future<void> _handleShare(Bookmark b) async {
     // 同房间的有效短码优先复用，过期/被作废才会新建，不回写收藏
     String? shareCode;
-    try {
-      final result = await _connectionService.createShareCodeForPayload(
-        b.payload,
-      );
-      shareCode = result.code;
-    } on ShareCodeException catch (e) {
-      if (mounted) {
-        showAppToast(context, '短码服务暂不可用（${e.message}），改用离线邀请链接');
-      }
-    } catch (e) {
-      if (mounted) {
-        showAppToast(context, '无法生成短码：$e，改用离线邀请链接');
+    if (_connectionService.shortCodeServiceEnabled) {
+      try {
+        final result = await _connectionService.createShareCodeForPayload(
+          b.payload,
+        );
+        shareCode = result.code;
+      } on ShareCodeException catch (e) {
+        if (mounted) {
+          showAppToast(context, '短码服务暂不可用（${e.message}），改用离线邀请链接');
+        }
+      } catch (e) {
+        if (mounted) {
+          showAppToast(context, '无法生成短码：$e，改用离线邀请链接');
+        }
       }
     }
     if (!mounted) return;

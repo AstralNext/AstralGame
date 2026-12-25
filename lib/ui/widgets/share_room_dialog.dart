@@ -9,6 +9,7 @@ Future<void> showShareRoomDialog(
   required bool viaShort,
   required String gameName,
   required VoidCallback onBookmark,
+  bool shortCodeDisabled = false,
 }) async {
   await showDialog<void>(
     context: context,
@@ -39,6 +40,8 @@ Future<void> showShareRoomDialog(
             Text(
               viaShort
                   ? '发给好友这条链接即可加入。短码服务不可用时会自动改用离线链接。'
+                  : shortCodeDisabled
+                  ? '已关闭短码服务，已生成离线邀请链接。好友点开即可加入。'
                   : '短码服务不可用，已生成离线邀请链接。好友点开即可加入。',
             ),
             const SizedBox(height: 16),

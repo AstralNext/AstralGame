@@ -75,7 +75,7 @@ class ConnectedRoomCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       '正在连接组网…'
-                      '${showEasyTierActions ? '短码可先分享给好友' : ''}',
+                      '${showEasyTierActions && code.isNotEmpty ? '短码可先分享给好友' : ''}',
                       style: textTheme.bodySmall?.copyWith(
                         color: palette.accent,
                         fontWeight: FontWeight.w600,

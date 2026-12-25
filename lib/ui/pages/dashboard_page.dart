@@ -56,18 +56,21 @@ class _DashboardPageState extends State<DashboardPage> {
     }
 
     // 每次 create 新短码（旧的可能过期了），存回 session 复用
+    final shortCodeEnabled = _connectionService.shortCodeServiceEnabled;
     String? shareCode;
-    try {
-      final result = await _connectionService
-          .createShareCodeForCurrentSession();
-      shareCode = result.code;
-      final updated = session.copyWithNullable(shortCode: result.code);
-      _roomState.setSession(updated);
-    } on ShareCodeException catch (e) {
-      if (mounted) showAppToast(context, '短码服务暂不可用（${e.message}）');
-    } catch (e) {
-      appLogger.w('[Dashboard] 生成短码失败: $e');
-      if (mounted) showAppToast(context, '无法生成短码：${errorText(e)}');
+    if (shortCodeEnabled) {
+      try {
+        final result = await _connectionService
+            .createShareCodeForCurrentSession();
+        shareCode = result.code;
+        final updated = session.copyWithNullable(shortCode: result.code);
+        _roomState.setSession(updated);
+      } on ShareCodeException catch (e) {
+        if (mounted) showAppToast(context, '短码服务暂不可用（${e.message}），改用离线邀请');
+      } catch (e) {
+        appLogger.w('[Dashboard] 生成短码失败: $e');
+        if (mounted) showAppToast(context, '无法生成短码：${errorText(e)}，改用离线邀请');
+      }
     }
 
     if (!mounted) return;
@@ -85,6 +88,7 @@ class _DashboardPageState extends State<DashboardPage> {
       context,
       url: url,
       viaShort: viaShort,
+      shortCodeDisabled: !shortCodeEnabled,
       gameName: session.gameName,
       onBookmark: _handleBookmarkRoom,
     );

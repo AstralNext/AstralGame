@@ -76,6 +76,12 @@ class ConnectionService {
       '虚拟网卡（TUN）创建失败，无法建立联机网络。请检查网络权限后重试：'
       'Windows 请以管理员身份运行，Linux 请确认已授予网络能力。';
 
+  /// 用户在设置里关闭短码服务后，短码相关操作的统一提示。
+  static const String shortCodeDisabledMessage = '已关闭短码服务，请使用邀请链接或离线邀请';
+
+  /// 短码服务是否启用（设置页可整体关闭；关闭后只用离线邀请）。
+  bool get shortCodeServiceEnabled => _appSettings.isShortCodeServiceEnabled();
+
   /// 是否正在建立连接；由 [RoomState.connection] 派生，不再是独立状态。
   late final isConnecting = computed<bool>(
     () => _roomState.connection.phaseSignal.value == ConnectionPhase.linking,
@@ -219,11 +225,13 @@ class ConnectionService {
       lastOfflineInvite = encodeOfflineInvite(payload);
 
       String? shortCode;
-      try {
-        final created = await _shareCodes.createOrReuse(payload);
-        shortCode = created.code;
-      } catch (e) {
-        appLogger.w('[ConnectionService] 短码服务不可用，改用离线邀请: $e');
+      if (shortCodeServiceEnabled) {
+        try {
+          final created = await _shareCodes.createOrReuse(payload);
+          shortCode = created.code;
+        } catch (e) {
+          appLogger.w('[ConnectionService] 短码服务不可用，改用离线邀请: $e');
+        }
       }
 
       final session = ActiveRoomSession(
@@ -271,6 +279,9 @@ class ConnectionService {
   resolveInvitePayload(String raw) async {
     final token = requireJoinInviteToken(raw);
     if (looksLikeShortCode(token)) {
+      if (!shortCodeServiceEnabled) {
+        throw ShareCodeException(shortCodeDisabledMessage);
+      }
       final normalized = normalizeShareCode(token);
       final payload = await _shareCodes.fetch(normalized);
       return (payload: payload, shortCode: normalized, offlineToken: null);
@@ -297,7 +308,7 @@ class ConnectionService {
     final session = _roomState.session.value;
     if (session == null || !session.isHost) return null;
     final url = buildJoinShareUrl(
-      shortCode: session.shortCode,
+      shortCode: shortCodeServiceEnabled ? session.shortCode : null,
       offlineInvite: currentOfflineInvite(),
     );
     return url.isEmpty ? null : url;
@@ -308,11 +319,17 @@ class ConnectionService {
   /// 收藏页分享、成员侧临时分享都走这个入口。拿到码后**不会**自动写入 session，
   /// 调用方决定是否持久化（如 bookmark.lastShareCode）。
   Future<ShareCode> createShareCodeForPayload(RoomInvitePayload payload) {
+    if (!shortCodeServiceEnabled) {
+      throw ShareCodeException(shortCodeDisabledMessage);
+    }
     return _shareCodes.createOrReuse(payload);
   }
 
   /// 为当前会话取一条短码（房主/成员均可调）：有效码优先复用，过期才新建。
   Future<ShareCode> createShareCodeForCurrentSession() {
+    if (!shortCodeServiceEnabled) {
+      throw ShareCodeException(shortCodeDisabledMessage);
+    }
     final session = _roomState.session.value;
     if (session == null) {
       throw StateError('未连接房间，无法生成短码');
@@ -326,6 +343,9 @@ class ConnectionService {
 
   /// 加入房间：6 位 32 进制短码。
   Future<ActiveRoomSession> joinWithShortCode(String code) async {
+    if (!shortCodeServiceEnabled) {
+      throw ShareCodeException(shortCodeDisabledMessage);
+    }
     _beginConnectionAttempt();
     try {
       final normalized = normalizeShareCode(code);
@@ -386,7 +406,10 @@ class ConnectionService {
 
     // 加入即续期：后台向短码服务登记本房间（服务端按房间指纹复用同一码并
     // 滑动续期，顺带拿回管理令牌用于心跳），不阻塞进房。
-    unawaited(_attachShareCode(payload, epoch));
+    // 设置里关闭短码服务后跳过登记，只保留离线邀请。
+    if (shortCodeServiceEnabled) {
+      unawaited(_attachShareCode(payload, epoch));
+    }
 
     var linked = false;
     try {

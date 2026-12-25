@@ -22,6 +22,8 @@ class AppSettingsService {
   static const String _keyCloseMinimize = 'close_minimize';
   static const String _keyAppThemeIndex = 'app_theme_index';
   static const String _keyFestivalEggEnabled = 'festival_egg_enabled';
+  static const String _keyShortCodeServiceEnabled =
+      'short_code_service_enabled';
 
   static const String _keyIsDhcp = 'is_dhcp';
   static const String _keyIsDhcpv6 = 'is_dhcpv6';
@@ -220,6 +222,13 @@ class AppSettingsService {
   bool isFestivalEggEnabled() => _prefs.getBool(_keyFestivalEggEnabled) ?? true;
   Future<void> setFestivalEggEnabled(bool value) async =>
       await _prefs.setBool(_keyFestivalEggEnabled, value);
+
+  /// 短码服务：关闭后建房 / 分享只用离线邀请，不请求短码服务器。
+  bool isShortCodeServiceEnabled() =>
+      _prefs.getBool(_keyShortCodeServiceEnabled) ?? true;
+
+  Future<void> setShortCodeServiceEnabled(bool value) async =>
+      await _prefs.setBool(_keyShortCodeServiceEnabled, value);
 
   /// 是否使用 DHCP 分配虚拟 IP
   bool getIsDhcp() => _prefs.getBool(_keyIsDhcp) ?? true;

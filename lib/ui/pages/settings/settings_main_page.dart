@@ -271,6 +271,17 @@ class _SettingsMainPageState extends State<SettingsMainPage>
                           settingsState.saveToPersistence();
                         },
                       ),
+                      _switchRow(
+                        icon: Icons.link_off_rounded,
+                        title: '短码分享服务',
+                        subtitle: () =>
+                            '关闭后只用离线邀请链接分享和加入，不连接短码服务器',
+                        value: () => settingsState.shortCodeServiceEnabled.value,
+                        onChanged: (v) {
+                          settingsState.shortCodeServiceEnabled.value = v;
+                          settingsState.saveToPersistence();
+                        },
+                      ),
                       if (_isAndroid)
                         _switchRow(
                           icon: Icons.picture_in_picture_alt_outlined,

@@ -18,6 +18,9 @@ class SettingsState {
   /// 节日彩蛋：节日当天在首页展示问候与氛围粒子。
   final festivalEggEnabled = signal(true);
 
+  /// 短码服务：关闭后建房 / 分享只用离线邀请，不请求短码服务器。
+  final shortCodeServiceEnabled = signal(true);
+
   /// Android：显示在线用户悬浮窗（头像 / IP / 延迟）。
   final floatingOverlayEnabled = signal(false);
 
@@ -50,6 +53,7 @@ class SettingsState {
     appThemeId.value = AppThemeIdCodec.fromIndex(_settings.getAppThemeIndex());
     disableP2p.value = _settings.isDisableP2p();
     festivalEggEnabled.value = _settings.isFestivalEggEnabled();
+    shortCodeServiceEnabled.value = _settings.isShortCodeServiceEnabled();
     floatingOverlayEnabled.value = _settings.isFloatingOverlayEnabled();
     memberListCompact.value = _settings.isMemberListCompact();
     isDhcp.value = _settings.getIsDhcp();
@@ -70,6 +74,7 @@ class SettingsState {
       _settings.setAppThemeIndex(appThemeId.value.storageIndex),
       _settings.setDisableP2p(disableP2p.value),
       _settings.setFestivalEggEnabled(festivalEggEnabled.value),
+      _settings.setShortCodeServiceEnabled(shortCodeServiceEnabled.value),
       _settings.setFloatingOverlayEnabled(floatingOverlayEnabled.value),
       _settings.setMemberListCompact(memberListCompact.value),
       _settings.setIsDhcp(isDhcp.value),
