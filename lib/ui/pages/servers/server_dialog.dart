@@ -175,7 +175,7 @@ class _ServerDialogState extends State<ServerDialog> {
                   onFieldSubmitted: (_) => unawaited(_saveServer()),
                   decoration: InputDecoration(
                     labelText: '地址',
-                    hintText: 'tcp://192.168.1.10:11010',
+                    hintText: ServerUrlScheme.example,
                     helperText: urlLocked
                         ? '此地址不可修改'
                         : '须含协议，如 tcp:// 或 udp://',
@@ -185,11 +185,9 @@ class _ServerDialogState extends State<ServerDialog> {
                       return '请输入地址';
                     }
                     final trimmed = value.trim();
-                    final hasScheme = RegExp(
-                      r'^[a-zA-Z][a-zA-Z0-9+.-]*://',
-                    ).hasMatch(trimmed);
-                    if (!hasScheme) {
-                      return '请输入完整地址，例如 tcp://example.com:11010';
+                    if (!ServerUrlScheme.isSupported(trimmed)) {
+                      return '请输入完整地址，协议需为 ${ServerUrlScheme.hint}，'
+                          '例如 ${ServerUrlScheme.example}';
                     }
                     return null;
                   },

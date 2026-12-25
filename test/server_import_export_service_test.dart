@@ -47,4 +47,30 @@ void main() {
     expect(result.length, 1);
     expect(result.single.name, 'first');
   });
+
+  test('parseServers accepts upper-case schemes', () {
+    final jsonText = jsonEncode([
+      {'name': 'upper', 'url': 'TCP://example.com:11010'},
+    ]);
+
+    final result = service.parseServers(jsonText);
+    expect(result.single.url, 'TCP://example.com:11010');
+  });
+
+  test('parseServers reports the offending url when scheme is unsupported', () {
+    final ftp = jsonEncode([
+      {'name': 'bad-ftp', 'url': 'ftp://example.com:21'},
+    ]);
+
+    expect(
+      () => service.parseServers(ftp),
+      throwsA(
+        isA<FormatException>().having(
+          (e) => e.message,
+          'message',
+          contains('ftp://example.com:21'),
+        ),
+      ),
+    );
+  });
 }
