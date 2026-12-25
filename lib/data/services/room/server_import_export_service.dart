@@ -90,14 +90,10 @@ class ServerImportExportService {
       if (url.isEmpty) {
         throw FormatException('第 ${i + 1} 项缺少 url');
       }
-      if (!url.startsWith('http://') &&
-          !url.startsWith('https://') &&
-          !url.startsWith('udp://') &&
-          !url.startsWith('wss://') &&
-          !url.startsWith('ws://') &&
-          !url.startsWith('quic://') &&
-          !url.startsWith('wg://')) {
-        throw FormatException('第 ${i + 1} 项 url 必须带协议前缀（http/https/udp/ws/wss/quic/wg）');
+      if (!ServerUrlScheme.isSupported(url)) {
+        throw FormatException(
+          '第 ${i + 1} 项 url 必须带受支持的协议前缀（${ServerUrlScheme.hint}）：$url',
+        );
       }
       // 同一文件内去重
       if (!seenUrls.add(url)) continue;
