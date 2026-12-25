@@ -4,11 +4,16 @@ import 'dart:io';
 import 'package:astral_game/config/app_dimensions.dart';
 import 'package:astral_game/config/network_constants.dart';
 import 'package:astral_game/config/theme.dart';
+import 'package:astral_game/data/models/festival.dart';
 import 'package:astral_game/data/services/integrations/alcy_wallpaper_service.dart';
 import 'package:astral_game/data/services/settings/app_settings_service.dart';
 import 'package:astral_game/data/services/integrations/hitokoto_service.dart';
+import 'package:astral_game/data/state/settings_state.dart';
 import 'package:astral_game/di.dart';
 import 'package:astral_game/ui/widgets/app_toast.dart';
+import 'package:astral_game/ui/widgets/festival_badge.dart';
+import 'package:astral_game/ui/widgets/festival_particles.dart';
+import 'package:astral_game/utils/festival_calendar.dart';
 import 'package:astral_game/utils/logger.dart';
 import 'package:astral_game/utils/runtime_platform.dart';
 import 'package:file_picker/file_picker.dart';
@@ -18,6 +23,7 @@ import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:signals/signals_flutter.dart';
 
 /// 每日风景卡：展示风景图 + 格言，支持下载。
 ///
@@ -252,6 +258,24 @@ class DailySceneryCardState extends State<DailySceneryCard> {
 
   @override
   Widget build(BuildContext context) {
+    return Watch((context) {
+      final today = DateTime.now();
+      final festival = getIt<SettingsState>().festivalEggEnabled.value
+          ? FestivalCalendar.resolve(today)
+          : null;
+      return _buildCard(
+        context,
+        festival,
+        festival?.greetingFor(today, name: widget.username) ?? '',
+      );
+    });
+  }
+
+  Widget _buildCard(
+    BuildContext context,
+    Festival? festival,
+    String festivalGreeting,
+  ) {
     final textTheme = Theme.of(context).textTheme;
     final showDownloadButton =
         _revealDownloadOnHover && (_hovering || _downloading);
@@ -276,6 +300,22 @@ class DailySceneryCardState extends State<DailySceneryCard> {
               ),
             ),
           ),
+          if (festival != null)
+            Positioned.fill(
+              child: FestivalParticles(
+                mood: festival.mood,
+                color: festival.color,
+              ),
+            ),
+          if (festival != null)
+            Positioned(
+              top: 12,
+              left: 16,
+              child: FestivalBadge(
+                festival: festival,
+                userName: widget.username,
+              ),
+            ),
           Positioned(
             top: 10,
             right: 10,
@@ -320,6 +360,29 @@ class DailySceneryCardState extends State<DailySceneryCard> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  if (festival != null) ...[
+                    Row(
+                      children: [
+                        Icon(festival.icon, size: 15, color: festival.color),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            '${festival.name} · $festivalGreeting',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: textTheme.labelMedium?.copyWith(
+                              color: Colors.white.withValues(alpha: 0.94),
+                              fontWeight: FontWeight.w700,
+                              shadows: const [
+                                Shadow(blurRadius: 8, color: Color(0x66000000)),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                  ],
                   Text(
                     _title,
                     style: textTheme.headlineSmall?.copyWith(

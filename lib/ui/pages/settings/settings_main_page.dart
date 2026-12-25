@@ -246,11 +246,8 @@ class _SettingsMainPageState extends State<SettingsMainPage>
                             _onAutoEnterRoomChanged(settingsState, v),
                       ),
                       if (settingsState.autoEnterRoom.value)
-                        (index, count) => _buildAutoEnterRoomRow(
-                          settingsState,
-                          index,
-                          count,
-                        ),
+                        (index, count) =>
+                            _buildAutoEnterRoomRow(settingsState, index, count),
                       _switchRow(
                         icon: Icons.system_update_outlined,
                         title: '自动检查更新',
@@ -263,6 +260,16 @@ class _SettingsMainPageState extends State<SettingsMainPage>
                         subtitle: () => '非专业用户不要开启此选项',
                         value: () => updateState.beta.value,
                         onChanged: updateState.setBeta,
+                      ),
+                      _switchRow(
+                        icon: Icons.celebration_outlined,
+                        title: '节日彩蛋',
+                        subtitle: () => '节日当天在首页展示祝福与氛围粒子',
+                        value: () => settingsState.festivalEggEnabled.value,
+                        onChanged: (v) {
+                          settingsState.festivalEggEnabled.value = v;
+                          settingsState.saveToPersistence();
+                        },
                       ),
                       if (_isAndroid)
                         _switchRow(
@@ -535,6 +542,7 @@ class _SettingsMainPageState extends State<SettingsMainPage>
       );
     });
   }
+
   /// Windows 专属：开机启动与 UAC。注册表为唯一真实状态。
   Widget _buildWindowsSection(SettingsState settingsState) {
     return Watch((context) {

@@ -50,6 +50,7 @@ dependencies:
   win32_registry: ^2.1.0
   isar_community: 3.3.2
   isar_community_flutter_libs: 3.3.2
+  lunar: ^1.8.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

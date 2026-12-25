@@ -21,6 +21,7 @@ class AppSettingsService {
   // 通用设置
   static const String _keyCloseMinimize = 'close_minimize';
   static const String _keyAppThemeIndex = 'app_theme_index';
+  static const String _keyFestivalEggEnabled = 'festival_egg_enabled';
 
   static const String _keyIsDhcp = 'is_dhcp';
   static const String _keyIsDhcpv6 = 'is_dhcpv6';
@@ -214,6 +215,11 @@ class AppSettingsService {
   bool getCloseMinimize() => _prefs.getBool(_keyCloseMinimize) ?? true;
   Future<void> setCloseMinimize(bool value) async =>
       await _prefs.setBool(_keyCloseMinimize, value);
+
+  /// 节日彩蛋：节日当天在首页展示问候与氛围粒子。
+  bool isFestivalEggEnabled() => _prefs.getBool(_keyFestivalEggEnabled) ?? true;
+  Future<void> setFestivalEggEnabled(bool value) async =>
+      await _prefs.setBool(_keyFestivalEggEnabled, value);
 
   /// 是否使用 DHCP 分配虚拟 IP
   bool getIsDhcp() => _prefs.getBool(_keyIsDhcp) ?? true;
