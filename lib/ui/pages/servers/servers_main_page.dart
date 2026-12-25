@@ -265,26 +265,29 @@ class _ServersMainPageState extends State<ServersMainPage> {
   List<Widget> _buildHeaderActions(
     BuildContext context, {
     required bool probing,
+    required bool hasServers,
   }) {
     final palette = context.astralPalette;
     return [
-      GlassIconButton(
-        size: AppDimensions.iconButtonSize,
-        tooltip: probing ? '正在检测' : '重新检测并测速',
-        semanticsLabel: probing ? '正在检测' : '重新检测并测速',
-        onPressed: probing ? null : () => unawaited(probeAllServers(context)),
-        child: probing
-            ? SizedBox(
-                width: 16,
-                height: 16,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: palette.accent,
-                ),
-              )
-            : Icon(Icons.refresh_rounded, size: 20, color: palette.textPrimary),
-      ),
-      const SizedBox(width: 8),
+      if (hasServers) ...[
+        GlassIconButton(
+          size: AppDimensions.iconButtonSize,
+          tooltip: probing ? '正在检测' : '重新检测并测速',
+          semanticsLabel: probing ? '正在检测' : '重新检测并测速',
+          onPressed: probing ? null : () => unawaited(probeAllServers(context)),
+          child: probing
+              ? SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: palette.accent,
+                  ),
+                )
+              : Icon(Icons.refresh_rounded, size: 20, color: palette.textPrimary),
+        ),
+        const SizedBox(width: 8),
+      ],
       GlassIconButton(
         size: AppDimensions.iconButtonSize,
         tooltip: '导入 / 导出服务器',
@@ -368,9 +371,13 @@ class _ServersMainPageState extends State<ServersMainPage> {
             ? '还没有添加服务器'
             : '${servers.length} 台 · $onlineCount 在线 · '
                   '${lastProbeAt == null ? '尚未检测' : '上次检测 ${_formatTime(lastProbeAt)}'}',
-        actions: isNarrow || servers.isEmpty
+        actions: isNarrow
             ? const []
-            : _buildHeaderActions(context, probing: probingIds.isNotEmpty),
+            : _buildHeaderActions(
+                context,
+                probing: probingIds.isNotEmpty,
+                hasServers: servers.isNotEmpty,
+              ),
       );
 
       if (servers.isEmpty) {

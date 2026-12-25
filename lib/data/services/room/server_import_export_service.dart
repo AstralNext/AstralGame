@@ -92,12 +92,16 @@ class ServerImportExportService {
       }
       if (!url.startsWith('http://') &&
           !url.startsWith('https://') &&
+          !url.startsWith('tcp://') &&
+          !url.startsWith('faketcp://') &&
           !url.startsWith('udp://') &&
           !url.startsWith('wss://') &&
           !url.startsWith('ws://') &&
           !url.startsWith('quic://') &&
           !url.startsWith('wg://')) {
-        throw FormatException('第 ${i + 1} 项 url 必须带协议前缀（http/https/udp/ws/wss/quic/wg）');
+        throw FormatException(
+          '第 ${i + 1} 项 url 必须带协议前缀（tcp/faketcp/udp/ws/wss/quic/wg/http/https）',
+        );
       }
       // 同一文件内去重
       if (!seenUrls.add(url)) continue;
